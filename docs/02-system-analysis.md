@@ -232,13 +232,13 @@ flowchart LR
 
     %% 6.0 Data Anggota
     PTG -- "Data anggota (CRUD)" --> P6
-    P6 -- "Simpan data anggota" --> D1
-    P6 -- "Konfirmasi data anggota" --> PTG
+    P6 <-- "Baca & simpan data anggota" --> D1
+    P6 -- "Konfirmasi & info anggota" --> PTG
 
     %% 7.0 Data Koleksi
     PTG -- "Data koleksi (CRUD)" --> P7
-    P7 -- "Simpan data koleksi" --> D2
-    P7 -- "Konfirmasi data koleksi" --> PTG
+    P7 <-- "Baca & simpan data koleksi" --> D2
+    P7 -- "Konfirmasi & info koleksi" --> PTG
 
     %% 8.0 Pelaporan
     PGL -- "Filter bulan & tahun" --> P8
@@ -287,3 +287,17 @@ flowchart LR
     D3 -- "Data transaksi peminjaman" --> P34
     P34 -- "Status & riwayat pinjam" --> MHS
 ```
+
+---
+
+## 6. Evaluasi Konsistensi & Balancing (Perbaikan Bab IV)
+
+Ringkasan verifikasi konsistensi antardiagram yang telah diselaraskan (memperbaiki penyebutan Level 0 vs Level 1, kode `FR-01`–`FR-12`, serta penamaan entitas *Petugas Perpustakaan*):
+
+| Pemeriksaan | Hasil | Detail Konsistensi |
+|---|---|---|
+| **SRS ↔ Use Case Diagram** | ✅ Konsisten | Seluruh `FR-01`–`FR-12` terpetakan ke `UC-01`–`UC-11`, seluruh *use case* terproteksi `<<include>> UC-01` kecuali `UC-02` (publik), dan `UC-01` berada penuh di dalam *system boundary*. |
+| **Use Case ↔ Activity Diagram** | ✅ Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) sesuai dengan skenario Use Case & aturan bisnis (kuota 3 buku, 7 hari, denda Rp1.000/hari, *hold* 1×24 jam) tanpa *dead-end*. |
+| **Context Diagram ↔ DFD Level 0** | ✅ Seimbang (*Balanced*) | 3 entitas eksternal sama (Mahasiswa, Petugas Perpustakaan, Pengelola Perpustakaan); seluruh aliran masuk/keluar (termasuk `Data login` 3 aktor dan `Data pengembalian` Petugas) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
+| **DFD Level 0 (Proses 3.0) ↔ DFD Level 1** | ✅ Seimbang (*Balanced*) | Proses `3.0` diurai menjadi `3.1`–`3.4` dengan entitas eksternal (Mahasiswa & Petugas Perpustakaan) serta data store (`D1`, `D2`, `D3`, `D5`) yang sama; seluruh operasi baca dari data store menggunakan panah satu arah keluar dari data store menuju proses. |
+
