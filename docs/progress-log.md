@@ -23,10 +23,9 @@ Dokumen ini digunakan untuk melacak progress mingguan pada setiap pertemuan mata
 | Pertemuan | Tanggal | Milestone | Target Pertemuan | Hasil / Bukti (Link Dokumen / PR) | Kendala & Tindak Lanjut | Status |
 |---|---|---|---|---|---|---|
 | **Pertemuan 1–7 (UTS)** | — | M0 | Penyusunan Laporan UTS (SRS & Pemodelan Analisis) | [`docs/01-srs.md`](01-srs.md), [`docs/02-system-analysis.md`](02-system-analysis.md) | Sinkronisasi aturan denda & Kamus Data diselesaikan di M1 | ✅ Done |
-| **Pertemuan 8** | — | M1 | Setup Repo GitHub, perbaikan diagram analisis, finalisasi ERD & SQL schema | [`docs/03-database-erd.md`](03-database-erd.md), [`database/schema.sql`](../database/schema.sql) | Menentukan tech stack & pembagian modul 5 anggota | ✅ Done |
-| **Pertemuan 9** | — | M1 | Prototype UI/UX (Figma) + Setup Boilerplate + `US-01` Login & RBAC | *(Tautkan link Figma & PR)* | — | ⏳ Todo |
-| **Pertemuan 10** | — | M2 | `US-09` Manajemen Anggota + `US-10` Manajemen Koleksi Buku | *(Tautkan link PR)* | — | ⏳ Todo |
-| **Pertemuan 11** | — | M2 | `US-02` & `US-03` Katalog & Detail + `US-04` Bookmark | *(Tautkan link PR)* | — | ⏳ Todo |
+| **Pertemuan 8–9** | — | M1 | Setup Repo GitHub, perbaikan diagram analisis, finalisasi ERD & SQL schema | [`docs/03-database-erd.md`](03-database-erd.md), [`database/schema.sql`](../database/schema.sql) | Menentukan tech stack & pembagian modul 5 anggota | ✅ Done |
+| **Pertemuan 10** | — | M1 | Perancangan Arsitektur Perangkat Lunak (7 Poin: Gaya Arsitektur, Diagram Arsitektur, Komponen Utama, Deployment, ERD, 3 Pertimbangan Kualitas, Alasan Keputusan Desain) | [`docs/05-software-architecture.md`](05-software-architecture.md) | Siap review dosen; lanjut setup boilerplate & `US-01` | ✅ Done |
+| **Pertemuan 11** | — | M1–M2 | Prototype UI/UX (Figma) + Setup Boilerplate + `US-01` Login & RBAC + `US-09`/`US-10` | *(Tautkan link Figma & PR)* | — | ⏳ Todo |
 | **Pertemuan 12** | — | M3 | `US-05` Reservasi Daring (Hold 24 jam) + `US-07` Konfirmasi Pinjam | *(Tautkan link PR)* | — | ⏳ Todo |
 | **Pertemuan 13** | — | M3 | `US-08` Pengembalian & Denda Otomatis + `US-06` Status & Riwayat | *(Tautkan link PR)* | — | ⏳ Todo |
 | **Pertemuan 14** | — | M4 | `US-11` Laporan Bulanan + `US-12` Chat Bantuan | *(Tautkan link PR)* | — | ⏳ Todo |
