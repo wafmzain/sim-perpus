@@ -69,7 +69,7 @@ sim-perpus/
 Pengembangan menggunakan **Model Agile + Prototype** yang dibagi ke dalam 4 Sprint:
 
 - [x] **Fase UTS — Analisis & SRS:** Elisitasi, SRS (`FR-01`–`FR-12`, `NF-01`–`NF-05`), Use Case, Activity, DFD Level 0 & 1, Kamus Data, dan RTM.
-- [ ] **Sprint 1 — Desain Arsitektur, Database & Auth:** [Arsitektur Perangkat Lunak](docs/05-software-architecture.md) (✅), ERD & `schema.sql` (✅), Prototype Figma, Setup Proyek, & `US-01` (Login + RBAC).
+- [ ] **Sprint 1 — Desain Arsitektur, Database & Auth:** [Arsitektur Perangkat Lunak](docs/05-software-architecture.md) (⏳ Pertemuan 10), ERD & `schema.sql` (✅), Prototype Figma, Setup Proyek, & `US-01` (Login + RBAC).
 - [ ] **Sprint 2 — Data Master & Katalog:** `US-09` (Anggota), `US-10` (Koleksi Buku), `US-02` & `US-03` (Katalog & Detail), `US-04` (Bookmark).
 - [ ] **Sprint 3 — Sirkulasi Inti:** `US-05` (Reservasi *hold* 24 jam), `US-07` (Konfirmasi Pinjam), `US-08` (Pengembalian & Denda), `US-06` (Status & Riwayat).
 - [ ] **Sprint 4 — Laporan, Chat, Testing & Hosting:** `US-11` (Laporan Bulanan), `US-12` (Chat Bantuan), Uji `TC-01`–`TC-15`, & Deployment Live.

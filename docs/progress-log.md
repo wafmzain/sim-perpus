@@ -24,7 +24,7 @@ Dokumen ini digunakan untuk melacak progress mingguan pada setiap pertemuan mata
 |---|---|---|---|---|---|---|
 | **Pertemuan 1–7 (UTS)** | — | M0 | Penyusunan Laporan UTS (SRS & Pemodelan Analisis) | [`docs/01-srs.md`](01-srs.md), [`docs/02-system-analysis.md`](02-system-analysis.md) | Sinkronisasi aturan denda & Kamus Data diselesaikan di M1 | ✅ Done |
 | **Pertemuan 8–9** | — | M1 | Setup Repo GitHub, perbaikan diagram analisis, finalisasi ERD & SQL schema | [`docs/03-database-erd.md`](03-database-erd.md), [`database/schema.sql`](../database/schema.sql) | Menentukan tech stack & pembagian modul 5 anggota | ✅ Done |
-| **Pertemuan 10** | — | M1 | Perancangan Arsitektur Perangkat Lunak (7 Poin: Gaya Arsitektur, Diagram Arsitektur, Komponen Utama, Deployment, ERD, 3 Pertimbangan Kualitas, Alasan Keputusan Desain) | [`docs/05-software-architecture.md`](05-software-architecture.md) | Siap review dosen; lanjut setup boilerplate & `US-01` | ✅ Done |
+| **Pertemuan 10** | — | M1 | Perancangan Arsitektur Perangkat Lunak (7 Poin: Gaya Arsitektur, Diagram Arsitektur, Komponen Utama, Deployment, ERD, 3 Pertimbangan Kualitas, Alasan Keputusan Desain) | [`docs/05-software-architecture.md`](05-software-architecture.md) | Menunggu pengerjaan 7 poin checklist | ⏳ Todo |
 | **Pertemuan 11** | — | M1–M2 | Prototype UI/UX (Figma) + Setup Boilerplate + `US-01` Login & RBAC + `US-09`/`US-10` | *(Tautkan link Figma & PR)* | — | ⏳ Todo |
 | **Pertemuan 12** | — | M3 | `US-05` Reservasi Daring (Hold 24 jam) + `US-07` Konfirmasi Pinjam | *(Tautkan link PR)* | — | ⏳ Todo |
 | **Pertemuan 13** | — | M3 | `US-08` Pengembalian & Denda Otomatis + `US-06` Status & Riwayat | *(Tautkan link PR)* | — | ⏳ Todo |
