@@ -1,0 +1,289 @@
+# 🧩 Pemodelan Analisis Sistem (Revisi & Sinkronisasi)
+
+Dokumen ini memuat seluruh diagram analisis sistem **SIM-Perpus** dalam format **Mermaid** yang telah diperbaiki dari versi laporan UTS agar memenuhi kaidah baku **UML** dan **DFD Balancing** secara penuh.
+
+### Daftar Perbaikan dari Versi UTS
+1. **Use Case Diagram:** `UC-01 (Autentikasi)` diposisikan penuh di dalam *system boundary*.
+2. **Activity Diagram UC-04:** Seluruh jalur penolakan (`TIDAK`) kini terhubung ke *loop* / *Final Node* (tidak ada *dead-end*), dilengkapi validasi kuota 3 eksemplar, dan bebas typo.
+3. **Activity Diagram UC-08 (Baru):** Ditambahkan sesuai rujukan pada RTM (`FR-08 / UC-08`).
+4. **Context Diagram:** Ditambahkan aliran masuk `Data pengembalian` dari Petugas dan `Data login` untuk seluruh aktor.
+5. **DFD Level 0:** Proses `1.0` kini melayani ketiga aktor + tabel `D1 Data Pengguna & Anggota`, `D5 Data Denda` terhubung ke `8.0` untuk laporan denda bulanan, dan `D2 <-> 3.0` bersifat baca-tulis.
+6. **DFD Level 1 (Proses 3.0):** Panah "Permintaan..." yang masuk ke Data Store dihapus sesuai aturan baku DFD (membaca data = 1 panah dari Data Store menuju Proses).
+
+---
+
+## 1. Use Case Diagram
+
+```mermaid
+flowchart LR
+    MHS["👤 Anggota Perpustakaan (Mahasiswa)"]
+    PTG["👤 Petugas Perpustakaan"]
+    PGL["👤 Pengelola Perpustakaan"]
+
+    subgraph SIM["Sistem Informasi Manajemen Perpustakaan (SIM-Perpus)"]
+        direction TB
+        UC02(["UC-02: Pencarian Katalog & Detail Buku"])
+        UC03(["UC-03: Simpan Buku (Bookmark)"])
+        UC04(["UC-04: Reservasi Peminjaman Buku Daring"])
+        UC05(["UC-05: Pemantauan Status & Riwayat Pinjam"])
+        UC06(["UC-06: Layanan Pesan Bantuan (Chat)"])
+        UC07(["UC-07: Konfirmasi Reservasi & Peminjaman"])
+        UC08(["UC-08: Pengembalian Buku & Hitung Denda"])
+        UC09(["UC-09: Manajemen Data Anggota"])
+        UC10(["UC-10: Manajemen Data Koleksi Buku"])
+        UC11(["UC-11: Pelaporan Statistik Sirkulasi Bulanan"])
+        UC01(["UC-01: Autentikasi (Login)"])
+
+        UC03 -. "<<include>>" .-> UC01
+        UC04 -. "<<include>>" .-> UC01
+        UC05 -. "<<include>>" .-> UC01
+        UC06 -. "<<include>>" .-> UC01
+        UC07 -. "<<include>>" .-> UC01
+        UC08 -. "<<include>>" .-> UC01
+        UC09 -. "<<include>>" .-> UC01
+        UC10 -. "<<include>>" .-> UC01
+        UC11 -. "<<include>>" .-> UC01
+    end
+
+    MHS --- UC02
+    MHS --- UC03
+    MHS --- UC04
+    MHS --- UC05
+    MHS --- UC06
+    MHS --- UC01
+
+    PTG --- UC06
+    PTG --- UC07
+    PTG --- UC08
+    PTG --- UC09
+    PTG --- UC10
+    PTG --- UC01
+
+    PGL --- UC11
+    PGL --- UC01
+```
+
+---
+
+## 2. Activity Diagram
+
+### 2.1 Activity Diagram — UC-04: Reservasi Peminjaman Buku Daring
+
+```mermaid
+flowchart TD
+    subgraph MHS["Mahasiswa"]
+        S(("Mulai"))
+        A1["Login ke Sistem (NIM & Password)"]
+        A2["Melihat Pesan Login Gagal"]
+        A3["Memilih Menu Katalog / Reservasi"]
+        A4["Pilih Buku & Cek Stok Real-Time"]
+        A5["Menekan Tombol Reservasi"]
+        A6["Melihat Pesan Akun Non-Aktif / Denda / Kuota Penuh"]
+        A7["Melihat Pesan Stok Habis"]
+        A8["Melihat Kode Reservasi Digital (Hold 1x24 Jam)"]
+        E((("Selesai")))
+    end
+
+    subgraph SYS["Sistem SIM-Perpus"]
+        S1["Validasi Kredensial & Status Akun"]
+        D1{"Login Valid?"}
+        S2["Menampilkan Halaman Utama"]
+        S3["Validasi Status Aktif, Bebas Denda & Kuota < 3"]
+        D2{"Akun Layak Pinjam?"}
+        S4["Cek Ketersediaan Stok Aktual"]
+        D3{"Stok > 0?"}
+        S5["Amankan Stok (Hold -1) & Simpan Reservasi"]
+        S6["Terbitkan Kode Reservasi & Batas 1x24 Jam"]
+    end
+
+    S --> A1 --> S1 --> D1
+    D1 -- "Tidak" --> A2 --> A1
+    D1 -- "Ya" --> S2 --> A3 --> A4 --> A5 --> S3 --> D2
+    D2 -- "Tidak" --> A6 --> E
+    D2 -- "Ya" --> S4 --> D3
+    D3 -- "Tidak" --> A7 --> A4
+    D3 -- "Ya" --> S5 --> S6 --> A8 --> E
+```
+
+### 2.2 Activity Diagram — UC-08: Pengembalian Buku & Perhitungan Denda
+
+```mermaid
+flowchart TD
+    subgraph PTG["Petugas Perpustakaan"]
+        S(("Mulai"))
+        P1["Buka Menu Pengembalian Buku"]
+        P2["Input NIM Peminjam / Nomor Eksemplar"]
+        P3["Melihat Pesan Transaksi Tidak Ditemukan"]
+        P4["Verifikasi Fisik Buku & Pembayaran Denda di Meja Layanan"]
+        P5["Menekan Tombol Proses Pengembalian"]
+        P6["Menerima Konfirmasi Pengembalian Selesai"]
+        E((("Selesai")))
+    end
+
+    subgraph SYS["Sistem SIM-Perpus"]
+        S1["Cari Transaksi Berstatus Dipinjam"]
+        D1{"Transaksi Ditemukan?"}
+        S2["Bandingkan Tanggal Kembali vs Jatuh Tempo"]
+        D2{"Terlambat?"}
+        S3["Tetapkan Denda = Rp0"]
+        S4["Hitung Denda Otomatis (Hari Telat x Rp1.000)"]
+        S5["Simpan Catatan Denda (Lunas)"]
+        S6["Ubah Status Transaksi = Selesai & Stok Buku +1"]
+    end
+
+    S --> P1 --> P2 --> S1 --> D1
+    D1 -- "Tidak" --> P3 --> P2
+    D1 -- "Ya" --> S2 --> D2
+    D2 -- "Tidak" --> S3 --> P5
+    D2 -- "Ya" --> S4 --> P4 --> S5 --> P5
+    P5 --> S6 --> P6 --> E
+```
+
+---
+
+## 3. Context Diagram (DFD Level Konteks)
+
+```mermaid
+flowchart LR
+    MHS["MAHASISWA"]
+    SYS(("0\nSistem Informasi\nManajemen Perpustakaan\n(SIM-Perpus)"))
+    PTG["PETUGAS\nPERPUSTAKAAN"]
+    PGL["PENGELOLA\nPERPUSTAKAAN"]
+
+    MHS -- "Data login, Kata kunci pencarian,\nPermintaan bookmark, Permintaan reservasi,\nPesan chat" --> SYS
+    SYS -- "Hasil validasi login, Info katalog & detail,\nDaftar bookmark, Kode reservasi,\nStatus & riwayat pinjam, Balasan chat" --> MHS
+
+    PTG -- "Data login, Data anggota, Data koleksi,\nKonfirmasi reservasi, Data peminjaman,\nData pengembalian, Balasan chat" --> SYS
+    SYS -- "Hasil validasi login, Daftar reservasi,\nBukti peminjaman, Bukti pengembalian & denda,\nInfo anggota & koleksi, Pesan mahasiswa" --> PTG
+
+    PGL -- "Data login, Filter periode\n(bulan & tahun)" --> SYS
+    SYS -- "Hasil validasi login,\nLaporan statistik sirkulasi & denda" --> PGL
+```
+
+---
+
+## 4. Data Flow Diagram (DFD) Level 0
+
+```mermaid
+flowchart LR
+    %% Entitas Eksternal
+    MHS["Mahasiswa (Anggota)"]
+    PTG["Petugas Perpustakaan"]
+    PGL["Pengelola Perpustakaan"]
+
+    %% Proses Utama
+    P1(("1.0\nAutentikasi\n(Login)"))
+    P2(("2.0\nPencarian Katalog,\nDetail & Bookmark"))
+    P3(("3.0\nReservasi &\nPeminjaman Buku"))
+    P4(("4.0\nLayanan\nChat"))
+    P5(("5.0\nPengembalian\nBuku & Denda"))
+    P6(("6.0\nPengelolaan\nData Anggota"))
+    P7(("7.0\nPengelolaan\nData Koleksi"))
+    P8(("8.0\nPelaporan Sirkulasi\nBulanan"))
+
+    %% Data Store
+    D1[("D1: Data Pengguna & Anggota")]
+    D2[("D2: Data Koleksi Buku")]
+    D3[("D3: Data Reservasi & Peminjaman")]
+    D4[("D4: Data Bookmark")]
+    D5[("D5: Data Denda")]
+    D6[("D6: Data Pesan Chat")]
+
+    %% 1.0 Autentikasi
+    MHS -- "NIM & password" --> P1
+    PTG -- "Username & password" --> P1
+    PGL -- "Username & password" --> P1
+    D1 -- "Data akun & peran" --> P1
+    P1 -- "Hasil login" --> MHS
+    P1 -- "Hasil login" --> PTG
+    P1 -- "Hasil login" --> PGL
+
+    %% 2.0 Katalog & Bookmark
+    MHS -- "Kata kunci, bookmark" --> P2
+    D2 -- "Data buku & stok" --> P2
+    P2 <-- "Data bookmark" --> D4
+    P2 -- "Hasil cari, detail, daftar bookmark" --> MHS
+
+    %% 3.0 Reservasi & Peminjaman
+    MHS -- "Permintaan reservasi" --> P3
+    PTG -- "Konfirmasi reservasi / pinjam langsung" --> P3
+    D1 -- "Status anggota" --> P3
+    D5 -- "Status denda" --> P3
+    D2 -- "Info stok buku" --> P3
+    P3 -- "Update stok (hold)" --> D2
+    P3 <-- "Data reservasi & pinjam" --> D3
+    P3 -- "Kode reservasi, status & riwayat" --> MHS
+    P3 -- "Daftar reservasi & bukti pinjam" --> PTG
+
+    %% 4.0 Chat
+    MHS -- "Pesan bantuan" --> P4
+    PTG -- "Balasan chat" --> P4
+    P4 <-- "Riwayat pesan" --> D6
+    P4 -- "Balasan petugas" --> MHS
+    P4 -- "Pesan mahasiswa" --> PTG
+
+    %% 5.0 Pengembalian & Denda
+    PTG -- "NIM / no. eksemplar pengembalian" --> P5
+    D3 -- "Data pinjaman aktif" --> P5
+    P5 -- "Update status selesai" --> D3
+    P5 -- "Update stok (+1)" --> D2
+    P5 -- "Catatan denda" --> D5
+    P5 -- "Bukti kembali & nominal denda" --> PTG
+
+    %% 6.0 Data Anggota
+    PTG -- "Data anggota (CRUD)" --> P6
+    P6 -- "Simpan data anggota" --> D1
+    P6 -- "Konfirmasi data anggota" --> PTG
+
+    %% 7.0 Data Koleksi
+    PTG -- "Data koleksi (CRUD)" --> P7
+    P7 -- "Simpan data koleksi" --> D2
+    P7 -- "Konfirmasi data koleksi" --> PTG
+
+    %% 8.0 Pelaporan
+    PGL -- "Filter bulan & tahun" --> P8
+    D3 -- "Data transaksi sirkulasi" --> P8
+    D5 -- "Data rekap denda" --> P8
+    P8 -- "Laporan statistik bulanan" --> PGL
+```
+
+---
+
+## 5. Data Flow Diagram (DFD) Level 1 — Dekomposisi Proses 3.0
+
+```mermaid
+flowchart LR
+    MHS["Mahasiswa"]
+    PTG["Petugas Perpustakaan"]
+
+    P31(("3.1\nValidasi Permintaan\nReservasi"))
+    P32(("3.2\nPemeriksaan Kelayakan\n& Penahanan Stok"))
+    P33(("3.3\nKonfirmasi Reservasi\n& Peminjaman"))
+    P34(("3.4\nStatus & Riwayat\nPeminjaman"))
+
+    D1[("D1: Data Pengguna & Anggota")]
+    D2[("D2: Data Koleksi Buku")]
+    D3[("D3: Data Reservasi & Peminjaman")]
+    D5[("D5: Data Denda")]
+
+    MHS -- "Permintaan reservasi" --> P31
+    P31 -- "Data permintaan valid" --> P32
+
+    D1 -- "Status keanggotaan" --> P32
+    D5 -- "Status denda aktif" --> P32
+    D2 -- "Info stok tersedia" --> P32
+    D3 -- "Jumlah pinjaman aktif" --> P32
+
+    P32 -- "Hold stok (-1)" --> D2
+    P32 -- "Data reservasi & kode" --> D3
+    P32 -- "Kode & status reservasi" --> MHS
+
+    PTG -- "Konfirmasi reservasi / NIM & no. eksemplar" --> P33
+    D3 -- "Data reservasi aktif" --> P33
+    P33 -- "Update status Dipinjam" --> D3
+    P33 -- "Update stok (jika pinjam langsung)" --> D2
+    P33 -- "Daftar reservasi & bukti pinjam" --> PTG
+
+    D3 -- "Data transaksi peminjaman" --> P34
+    P34 -- "Status & riwayat pinjam" --> MHS
+```
