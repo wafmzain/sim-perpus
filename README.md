@@ -1,52 +1,87 @@
-# SIM-Perpus — Sistem Informasi Manajemen Perpustakaan
+# SIM-Perpus
 
-Aplikasi web responsif berbasis *client-server* untuk pengelolaan layanan Perpustakaan Universitas Teknologi Bandung. Sistem ini mencakup pencarian katalog *real-time*, reservasi peminjaman daring (*hold* 1×24 jam), pencatatan sirkulasi dan denda otomatis, layanan *chat* bantuan, serta pelaporan statistik bulanan.
+**Sistem Informasi Manajemen Perpustakaan — Universitas Teknologi Bandung**
 
-Disusun sebagai proyek mata kuliah **Rekayasa Perangkat Lunak (RPL)** — Departemen Teknik Informatika, Universitas Teknologi Bandung (2026).
+SIM-Perpus adalah aplikasi web yang kami rancang untuk membantu layanan Perpustakaan Universitas Teknologi Bandung. Lewat aplikasi ini, mahasiswa bisa mengecek ketersediaan buku dan memesannya secara daring, sementara petugas dan pengelola bisa mengurus sirkulasi, denda, dan laporan dari satu tempat.
+
+Proyek ini dikerjakan oleh Kelompok 4 TIF RP 25A sebagai tugas mata kuliah Rekayasa Perangkat Lunak tahun 2026. Saat ini proyek masih berada di tahap analisis dan perancangan, jadi isi repositori sebagian besar berupa dokumentasi.
+
+---
+
+## Daftar Isi
+
+- [Latar Belakang](#latar-belakang)
+- [Pengguna dan Fitur](#pengguna-dan-fitur)
+- [Aturan Peminjaman](#aturan-peminjaman)
+- [Dokumentasi](#dokumentasi)
+- [Struktur Repositori](#struktur-repositori)
+- [Tim Pengembang](#tim-pengembang)
 
 ---
 
 ## Latar Belakang
 
-Berdasarkan hasil wawancara, kuesioner, dan observasi di Perpustakaan Universitas Teknologi Bandung, terdapat beberapa kendala operasional yang ingin diselesaikan melalui sistem ini:
+Sebelum menyusun kebutuhan sistem, kami melakukan wawancara, menyebarkan kuesioner, dan mengamati langsung kegiatan di perpustakaan. Dari situ kami menemukan beberapa masalah yang cukup sering dialami:
 
-1. Mahasiswa belum dapat memeriksa ketersediaan stok dan lokasi rak buku secara *real-time* sebelum datang ke perpustakaan.
-2. Belum tersedia fasilitas reservasi daring untuk mengamankan stok buku sebelum pengambilan fisik di meja layanan.
-3. Mahasiswa kesulitan memantau pinjaman aktif, tanggal jatuh tempo, dan riwayat peminjaman secara mandiri.
-4. Pendaftaran anggota, pencatatan sirkulasi, dan perhitungan denda manual memicu antrean pada jam sibuk.
-5. Belum ada kanal *chat* bantuan daring dan penyusunan rekapitulasi laporan bulanan masih memakan waktu.
+- Mahasiswa harus datang ke perpustakaan dulu untuk tahu apakah buku yang dicari tersedia dan ada di rak mana.
+- Belum ada cara untuk memesan buku sebelum datang, sehingga buku bisa saja sudah dipinjam orang lain.
+- Mahasiswa sulit memantau buku yang sedang dipinjam, tanggal jatuh tempo, dan riwayat peminjamannya sendiri.
+- Pendaftaran anggota, pencatatan peminjaman, dan perhitungan denda masih manual, sehingga sering terjadi antrean di jam sibuk.
+- Belum ada saluran tanya jawab daring dengan petugas, dan rekap laporan bulanan masih memakan waktu.
 
----
-
-## Fitur Utama & Hak Akses (RBAC)
-
-| Peran | Cakupan Fitur |
-|---|---|
-| **Anggota (Mahasiswa)** | Pencarian katalog dan cek stok *real-time* (publik), detail koleksi beserta *call number* & lokasi rak, *bookmark* buku, reservasi daring (*hold* 1×24 jam + Kode Reservasi Digital), pemantauan status & riwayat pinjaman, serta *chat* bantuan. |
-| **Petugas Perpustakaan** | Verifikasi kode reservasi dan konfirmasi peminjaman, pencatatan pinjam langsung, proses pengembalian dengan perhitungan denda otomatis, manajemen data anggota (CRUD + validasi NIM unik), manajemen koleksi buku, serta membalas *chat* bantuan. |
-| **Pengelola Perpustakaan** | Dasbor ringkasan sirkulasi, filter laporan statistik peminjaman, pengembalian, dan denda berdasarkan bulan dan tahun, serta ekspor/cetak laporan. |
-
-### Aturan Bisnis Inti
-- **Kuota pinjaman:** Maksimal 3 eksemplar per anggota.
-- **Masa pinjam standar:** 7 hari kalender.
-- **Denda keterlambatan:** Rp1.000 / hari / eksemplar.
-- **Batas pengambilan reservasi:** 1 × 24 jam (batal otomatis dan stok kembali tersedia jika melewati batas).
+SIM-Perpus kami rancang untuk menjawab masalah-masalah tersebut.
 
 ---
 
-## Dokumentasi Proyek
+## Pengguna dan Fitur
 
-Seluruh artefak analisis, perancangan, dan pengujian tersimpan di direktori `docs/`:
+Sistem ini punya tiga jenis pengguna dengan hak akses yang berbeda.
 
-| Dokumen | Keterangan |
+**Mahasiswa (Anggota)**
+- Mencari buku dan melihat stok serta lokasi raknya. Fitur ini bisa diakses tanpa login.
+- Menyimpan buku ke daftar *bookmark*.
+- Memesan buku secara daring dan mendapat kode reservasi.
+- Melihat pinjaman aktif, tanggal jatuh tempo, dan riwayat peminjaman.
+- Mengirim pertanyaan ke petugas lewat fitur *chat*.
+
+**Petugas Perpustakaan**
+- Memverifikasi kode reservasi dan mencatat peminjaman, termasuk peminjaman langsung di meja layanan.
+- Memproses pengembalian buku dengan perhitungan denda otomatis.
+- Mengelola data anggota dan data koleksi buku.
+- Membalas pertanyaan mahasiswa.
+
+**Pengelola Perpustakaan**
+- Melihat ringkasan kegiatan sirkulasi.
+- Menampilkan laporan peminjaman, pengembalian, dan denda per bulan, lalu mengunduh atau mencetaknya.
+
+---
+
+## Aturan Peminjaman
+
+| Aturan | Ketentuan |
 |---|---|
-| [`docs/01-srs.md`](docs/01-srs.md) | Software Requirements Specification (`FR-01`–`FR-12`, `NF-01`–`NF-05`, User Story, dan RTM) |
-| [`docs/02-system-analysis.md`](docs/02-system-analysis.md) | Use Case, Activity Diagram, Context Diagram, serta DFD Level 0 & Level 1 |
-| [`docs/03-database-erd.md`](docs/03-database-erd.md) | Entity Relationship Diagram (ERD) dan Kamus Data |
-| [`docs/04-test-plan-and-report.md`](docs/04-test-plan-and-report.md) | Rencana dan laporan pengujian fungsional (`TC-01`–`TC-15`) & nonfungsional |
-| [`docs/05-software-architecture.md`](docs/05-software-architecture.md) | Perancangan arsitektur perangkat lunak, *deployment*, dan keputusan desain |
-| [`docs/github-issues-backlog.md`](docs/github-issues-backlog.md) | Daftar backlog 12 User Story (`US-01`–`US-12`) |
-| [`docs/progress-log.md`](docs/progress-log.md) | Log perkembangan proyek per pertemuan |
+| Batas peminjaman | 3 buku per anggota |
+| Lama peminjaman | 7 hari kalender |
+| Denda keterlambatan | Rp1.000 per hari untuk setiap buku |
+| Batas pengambilan reservasi | 1 × 24 jam sejak dipesan |
+
+Jika buku yang sudah dipesan tidak diambil dalam 24 jam, reservasi akan dibatalkan secara otomatis dan stok buku kembali tersedia.
+
+---
+
+## Dokumentasi
+
+Seluruh dokumen proyek disimpan di folder [`docs/`](docs/).
+
+| Dokumen | Isi |
+|---|---|
+| [Spesifikasi Kebutuhan (SRS)](docs/01-srs.md) | Kebutuhan fungsional dan nonfungsional, *user story*, serta matriks keterlacakan |
+| [Analisis Sistem](docs/02-system-analysis.md) | *Use case*, *activity diagram*, diagram konteks, dan DFD |
+| [Perancangan Basis Data](docs/03-database-erd.md) | ERD dan kamus data |
+| [Rencana Pengujian](docs/04-test-plan-and-report.md) | Skenario uji fungsional dan nonfungsional |
+| [Arsitektur Perangkat Lunak](docs/05-software-architecture.md) | Gaya arsitektur, komponen, rancangan *deployment*, dan alasan keputusan desain |
+| [Backlog](docs/github-issues-backlog.md) | Daftar *user story* yang akan dikerjakan |
+| [Log Progress](docs/progress-log.md) | Catatan perkembangan proyek setiap pertemuan |
 
 ---
 
@@ -54,12 +89,10 @@ Seluruh artefak analisis, perancangan, dan pengujian tersimpan di direktori `doc
 
 ```text
 sim-perpus/
-├── .github/
-│   ├── ISSUE_TEMPLATE/          # Template Issue (User Story & Bug Report)
-│   └── PULL_REQUEST_TEMPLATE.md # Template Pull Request
-├── database/                    # Skema & migrasi basis data (tahap implementasi)
-├── docs/                        # Dokumentasi analisis, desain, dan pengujian RPL
-├── src/                         # Kode sumber aplikasi (tahap implementasi)
+├── .github/      Template issue dan pull request
+├── database/     Skema basis data (akan diisi saat implementasi)
+├── docs/         Dokumen analisis, perancangan, dan pengujian
+├── src/          Kode sumber aplikasi (akan diisi saat implementasi)
 └── README.md
 ```
 
@@ -67,8 +100,8 @@ sim-perpus/
 
 ## Tim Pengembang
 
-**Kelompok 4 — TIF RP 25A**  
-Departemen Teknik Informatika, Universitas Teknologi Bandung (2026)
+Kelompok 4 — TIF RP 25A  
+Departemen Teknik Informatika, Universitas Teknologi Bandung
 
 | Nama | NIM |
 |---|---|
