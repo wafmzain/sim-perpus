@@ -92,13 +92,12 @@ Pengembangan menggunakan **Model Agile + Prototype** yang dibagi ke dalam 4 Spri
 
 ---
 
-## 🤝 Alur Kerja Git Tim
+## 🤝 Alur Kerja Git Tim (GitHub Flow)
 
-1. **`main`**: Branch stabil / siap rilis (production).
-2. **`dev`**: Branch integrasi fitur.
-3. **`feat/<id-us>-<nama-fitur>`** atau **`docs/<topik>`**: Branch kerja tiap anggota (contoh: `feat/us-05-reservasi-daring`).
-4. Gunakan **Conventional Commits**: `docs:`, `feat:`, `fix:`, `refactor:`, `test:`, `chore:`.
-5. Setiap Pull Request wajib menautkan Issue terkait (`Closes #...`) dan melampirkan *screenshot* hasil fitur.
+1. **`main`**: Satu-satunya branch utama yang selalu stabil / siap rilis (*production*).
+2. **`feat/<id-us>-<nama-fitur>`** atau **`docs/<topik>`**: Branch kerja tiap anggota yang dibuat dari `main` (contoh: `feat/us-05-reservasi-daring`).
+3. Gunakan **Conventional Commits**: `docs:`, `feat:`, `fix:`, `refactor:`, `test:`, `chore:`.
+4. Setiap Pull Request ke `main` wajib menautkan Issue terkait (`Closes #...`) dan melampirkan *screenshot* hasil fitur.
 
 ---
 
