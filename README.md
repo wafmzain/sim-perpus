@@ -95,13 +95,15 @@ Seluruh artefak analisis, perancangan, dan rencana pengujian tersimpan di folder
 
 ## Status Pengembangan
 
-| Milestone | Cakupan Utama | Status |
-| --- | --- | --- |
-| **M0 — Analisis & SRS** | Elisitasi, SRS, Use Case, Activity, DFD, RTM | Selesai |
-| **M1 — Desain, DB & Auth** | Arsitektur, ERD, Prototype UI/UX, Setup Repo, `US-01` (Auth & RBAC) | Berjalan |
-| **M2 — Master Data & Katalog** | `US-09`, `US-10`, `US-02`, `US-03`, `US-04` | Belum Dimulai |
-| **M3 — Sirkulasi Inti** | `US-05`, `US-07`, `US-08`, `US-06` | Belum Dimulai |
-| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-15`, Deploy Production | Belum Dimulai |
+**Progres Keseluruhan:** `███░░░░░░░` **32%** *(Milestone 1 sedang berjalan)*
+
+| Milestone | Cakupan Utama | Progres | Status |
+| --- | --- | --- | --- |
+| **M0 — Analisis & SRS** | Elisitasi, SRS, Use Case, Activity, DFD, RTM | `██████████` 100% | Selesai |
+| **M1 — Desain, DB & Auth** | Arsitektur, ERD, Prototype UI/UX, Setup Repo, `US-01` (Auth & RBAC) | `██████░░░░` 60% | Berjalan |
+| **M2 — Master Data & Katalog** | `US-09`, `US-10`, `US-02`, `US-03`, `US-04` | `░░░░░░░░░░` 0% | Belum Dimulai |
+| **M3 — Sirkulasi Inti** | `US-05`, `US-07`, `US-08`, `US-06` | `░░░░░░░░░░` 0% | Belum Dimulai |
+| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-15`, Deploy Production | `░░░░░░░░░░` 0% | Belum Dimulai |
 
 ## Struktur Repositori
 
