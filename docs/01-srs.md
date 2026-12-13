@@ -53,10 +53,32 @@ Agar ruang lingkup proyek tetap terarah selama satu semester, kami menetapkan ba
 
 ### 1.4 Metode Pengembangan
 
-Kami memilih gabungan **Model Agile dan Prototype** dengan dua alasan utama:
+Kami memilih gabungan **Model Agile dan Prototype** karena keduanya saling melengkapi untuk pengerjaan tim 5 orang:
 
-- **Pembagian kerja lebih rapi:** Pekerjaan dibagi bertahap per *sprint*, sehingga 5 anggota tim bisa mengerjakan modul masing-masing lalu mengujinya secara berkala.
-- **Tampilan bisa dicek lebih awal:** Karena web ini akan sering dibuka dari HP maupun laptop, pembuatan purwarupa (*prototype*) di awal membantu memastikan tata letaknya nyaman dipakai sebelum masuk ke tahap pengodean.
+- **Prototype di awal:** Karena SIM-Perpus harus nyaman dibuka lewat HP (mahasiswa) maupun laptop (petugas & pengelola), purwarupa antarmuka dibuat lebih dulu untuk mengecek alur dan tata letak sebelum mulai pengodean.
+- **Agile per *sprint*:** Setelah tampilan divalidasi, implementasi dipecah ke beberapa *sprint* (`M1`–`M4`) agar 5 anggota bisa bekerja paralel, mudah menerima masukan dari hasil evaluasi berkala, dan setiap modul bisa langsung diuji.
+
+```mermaid
+flowchart LR
+    subgraph PROTO["Tahap Awal — Prototype"]
+        direction TB
+        P1["Analisis & SRS"] --> P2["Buat Purwarupa UI\n(HP & Laptop)"]
+        P2 --> P3{"Tampilan &\nAlur Cocok?"}
+        P3 -- "Revisi" --> P2
+    end
+
+    subgraph AGILE["Tahap Implementasi — Agile (Per Sprint)"]
+        direction TB
+        A1["Sprint 1–4\n(Auth → Katalog → Sirkulasi → Laporan/Chat)"] --> A2["Pengujian Modul &\nReview Berkala"]
+        A2 --> A3{"Evaluasi\nTim & Pengguna"}
+        A3 -- "Perlu Revisi" --> A1
+    end
+
+    P3 -- "Disetujui" --> A1
+    A3 -- "Selesai (TC-01..TC-15 PASS)" --> DONE(["Aplikasi SIM-Perpus\nSiap Digunakan"])
+```
+
+Kami tidak memilih **Waterfall** karena sifatnya kaku dan satu arah (sulit menerima perubahan di tengah pengembangan), sementara **Prototype murni** tanpa Agile kurang terstruktur untuk membagi pengerjaan *backend* dan basis data oleh 5 orang.
 
 ---
 
