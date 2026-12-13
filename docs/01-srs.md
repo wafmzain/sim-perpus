@@ -53,7 +53,7 @@ Pengembangan menerapkan **Model Agile + Prototype**:
 
 | ID | Fitur / Fungsi | Deskripsi Kebutuhan |
 |---|---|---|
-| **FR-01** | Autentikasi (Login) Pengguna | Login untuk mahasiswa (NIM), petugas, dan pengelola (Username/NIP) dengan kata sandi terenkripsi dan pemisahan hak akses (RBAC). |
+| **FR-01** | Autentikasi (Login) Pengguna | Login untuk mahasiswa (NIM), petugas, dan pengelola (Username) dengan kata sandi terenkripsi dan pemisahan hak akses (RBAC). |
 | **FR-02** | Detail Informasi Buku | Menampilkan informasi lengkap koleksi: judul, penulis, penerbit, tahun terbit, nomor panggil, lokasi rak, dan stok aktual. |
 | **FR-03** | Pencarian Katalog Buku | Pencarian berdasarkan kata kunci (judul, penulis, kategori) dengan status ketersediaan stok *real-time*. |
 | **FR-04** | Simpan Buku (*Bookmark*) | Menyimpan, melihat daftar, dan menghapus koleksi pilihan pada daftar simpanan pribadi mahasiswa. |

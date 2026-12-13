@@ -1,6 +1,6 @@
 # ✅ Test Plan & Test Report — SIM-Perpus
 
-Dokumen pengujian berbasis **Tabel 2.8 (Skenario Pengujian Perilaku Given-When-Then)** dan **Tabel 2.5 (Kebutuhan Nonfungsional)** dari SRS SIM-Perpus.
+Dokumen pengujian berbasis skenario perilaku (*Given-When-Then*) untuk seluruh kebutuhan fungsional (`FR-01`–`FR-12`) dan kebutuhan nonfungsional (`NF-01`–`NF-05`) pada [`docs/01-srs.md`](01-srs.md).
 
 ---
 

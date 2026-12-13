@@ -117,7 +117,7 @@ flowchart LR
     end
 
     subgraph DBNODE["Database Server"]
-        DB[("Database Relasional\n(MySQL / PostgreSQL)")]
+        DB[("Database Relasional\n(MySQL / MariaDB)")]
     end
 
     subgraph GIT["Version Control"]
@@ -164,7 +164,7 @@ Mengacu pada standar **ISO/IEC 25010:2023** dan kebutuhan nonfungsional pada SRS
 ### 3. *Performance Efficiency* (Efisiensi Kinerja — `NF-02`)
 * **Alasan:** Saat jam sibuk kampus (menjelang UTS/UAS atau penyusunan skripsi), banyak mahasiswa mencari katalog bersamaan. SRS menargetkan waktu respons **< 2 detik** hingga 100 pengguna bersamaan.
 * **Penerapan di arsitektur:**
-  * Penambahan **index** pada kolom yang sering dicari dan disaring (`judul`, `penulis`, `jenis_koleksi`, `nim`, `status_transaksi`).
+  * Penambahan **index** pada kolom yang sering dicari dan disaring (`judul`, `penulis`, `kategori`, `jenis_koleksi`, `nim`, `status_transaksi`).
   * Penerapan **pagination** pada daftar katalog, anggota, dan riwayat pinjaman agar beban data tetap ringan.
   * Perhitungan laporan bulanan dilakukan dengan agregasi langsung di database (`COUNT`/`SUM` per bulan dan tahun).
 

@@ -114,7 +114,7 @@ flowchart TD
         P1["Buka Menu Pengembalian Buku"]
         P2["Input NIM Peminjam / Nomor Eksemplar"]
         P3["Melihat Pesan Transaksi Tidak Ditemukan"]
-        P4["Verifikasi Fisik Buku & Pembayaran Denda di Meja Layanan"]
+        P4["Verifikasi Fisik Buku & Status Pembayaran Denda di Meja Layanan"]
         P5["Menekan Tombol Proses Pengembalian"]
         P6["Menerima Konfirmasi Pengembalian Selesai"]
         E((("Selesai")))
@@ -127,7 +127,8 @@ flowchart TD
         D2{"Terlambat?"}
         S3["Tetapkan Denda = Rp0"]
         S4["Hitung Denda Otomatis (Hari Telat x Rp1.000)"]
-        S5["Simpan Catatan Denda (Lunas)"]
+        D3{"Ada Denda?"}
+        S5["Simpan Catatan Denda (Lunas / Belum Lunas)"]
         S6["Ubah Status Transaksi = Selesai & Stok Buku +1"]
     end
 
@@ -135,8 +136,11 @@ flowchart TD
     D1 -- "Tidak" --> P3 --> P2
     D1 -- "Ya" --> S2 --> D2
     D2 -- "Tidak" --> S3 --> P5
-    D2 -- "Ya" --> S4 --> P4 --> S5 --> P5
-    P5 --> S6 --> P6 --> E
+    D2 -- "Ya" --> S4 --> P4 --> P5
+    P5 --> D3
+    D3 -- "Ya" --> S5 --> S6
+    D3 -- "Tidak" --> S6
+    S6 --> P6 --> E
 ```
 
 ---
@@ -150,7 +154,7 @@ flowchart LR
     PTG["PETUGAS\nPERPUSTAKAAN"]
     PGL["PENGELOLA\nPERPUSTAKAAN"]
 
-    MHS -- "Data login, Kata kunci pencarian,\nPermintaan bookmark, Permintaan reservasi,\nPesan chat" --> SYS
+    MHS -- "Data login, Kata kunci pencarian,\nPermintaan bookmark, Permintaan reservasi,\nPermintaan status & riwayat, Pesan chat" --> SYS
     SYS -- "Hasil validasi login, Info katalog & detail,\nDaftar bookmark, Kode reservasi,\nStatus & riwayat pinjam, Balasan chat" --> MHS
 
     PTG -- "Data login, Data anggota, Data koleksi,\nKonfirmasi reservasi, Data peminjaman,\nData pengembalian, Balasan chat" --> SYS
@@ -201,24 +205,27 @@ flowchart LR
     %% 2.0 Katalog & Bookmark
     MHS -- "Kata kunci, bookmark" --> P2
     D2 -- "Data buku & stok" --> P2
-    P2 <-- "Data bookmark" --> D4
+    D4 -- "Data bookmark" --> P2
+    P2 -- "Simpan / hapus bookmark" --> D4
     P2 -- "Hasil cari, detail, daftar bookmark" --> MHS
 
     %% 3.0 Reservasi & Peminjaman
-    MHS -- "Permintaan reservasi" --> P3
+    MHS -- "Permintaan reservasi, status & riwayat" --> P3
     PTG -- "Konfirmasi reservasi / pinjam langsung" --> P3
     D1 -- "Status anggota" --> P3
     D5 -- "Status denda" --> P3
     D2 -- "Info stok buku" --> P3
-    P3 -- "Update stok (hold)" --> D2
-    P3 <-- "Data reservasi & pinjam" --> D3
+    P3 -- "Update stok (hold / pinjam)" --> D2
+    D3 -- "Data reservasi & pinjam" --> P3
+    P3 -- "Simpan / update transaksi" --> D3
     P3 -- "Kode reservasi, status & riwayat" --> MHS
     P3 -- "Daftar reservasi & bukti pinjam" --> PTG
 
     %% 4.0 Chat
     MHS -- "Pesan bantuan" --> P4
     PTG -- "Balasan chat" --> P4
-    P4 <-- "Riwayat pesan" --> D6
+    D6 -- "Riwayat pesan" --> P4
+    P4 -- "Simpan pesan chat" --> D6
     P4 -- "Balasan petugas" --> MHS
     P4 -- "Pesan mahasiswa" --> PTG
 
@@ -232,12 +239,14 @@ flowchart LR
 
     %% 6.0 Data Anggota
     PTG -- "Data anggota (CRUD)" --> P6
-    P6 <-- "Baca & simpan data anggota" --> D1
+    D1 -- "Data anggota" --> P6
+    P6 -- "Simpan / ubah data anggota" --> D1
     P6 -- "Konfirmasi & info anggota" --> PTG
 
     %% 7.0 Data Koleksi
     PTG -- "Data koleksi (CRUD)" --> P7
-    P7 <-- "Baca & simpan data koleksi" --> D2
+    D2 -- "Data koleksi" --> P7
+    P7 -- "Simpan / ubah data koleksi" --> D2
     P7 -- "Konfirmasi & info koleksi" --> PTG
 
     %% 8.0 Pelaporan
@@ -279,20 +288,24 @@ flowchart LR
     P32 -- "Kode & status reservasi" --> MHS
 
     PTG -- "Konfirmasi reservasi / NIM & no. eksemplar" --> P33
-    D3 -- "Data reservasi aktif" --> P33
+    D1 -- "Status keanggotaan" --> P33
+    D2 -- "Info stok (pinjam langsung)" --> P33
+    D5 -- "Status denda aktif" --> P33
+    D3 -- "Data reservasi & pinjaman aktif" --> P33
     P33 -- "Update status Dipinjam" --> D3
     P33 -- "Update stok (jika pinjam langsung)" --> D2
     P33 -- "Daftar reservasi & bukti pinjam" --> PTG
 
+    MHS -- "Permintaan status & riwayat" --> P34
     D3 -- "Data transaksi peminjaman" --> P34
     P34 -- "Status & riwayat pinjam" --> MHS
 ```
 
 ---
 
-## 6. Evaluasi Konsistensi & Balancing (Perbaikan Bab IV)
+## 6. Evaluasi Konsistensi & Balancing Antardiagram
 
-Ringkasan verifikasi konsistensi antardiagram yang telah diselaraskan (memperbaiki penyebutan Level 0 vs Level 1, kode `FR-01`–`FR-12`, serta penamaan entitas *Petugas Perpustakaan*):
+Ringkasan verifikasi konsistensi antardiagram yang telah diselaraskan dengan [`docs/01-srs.md`](01-srs.md):
 
 | Pemeriksaan | Hasil | Detail Konsistensi |
 |---|---|---|

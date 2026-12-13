@@ -41,6 +41,7 @@ CREATE TABLE koleksi_buku (
     no_eksemplar    VARCHAR(25)  NOT NULL,
     nomor_panggil   VARCHAR(30)  NOT NULL,
     judul           VARCHAR(150) NOT NULL,
+    kategori        VARCHAR(50)  NOT NULL,
     jenis_koleksi   ENUM('buku_fisik', 'jurnal_cetak', 'referensi_skripsi') NOT NULL DEFAULT 'buku_fisik',
     penulis         VARCHAR(100) NOT NULL,
     penerbit        VARCHAR(100) NOT NULL,
@@ -53,6 +54,7 @@ CREATE TABLE koleksi_buku (
     UNIQUE KEY uq_koleksi_no_eksemplar (no_eksemplar),
     INDEX idx_koleksi_judul (judul),
     INDEX idx_koleksi_penulis (penulis),
+    INDEX idx_koleksi_kategori (kategori),
     INDEX idx_koleksi_jenis (jenis_koleksi)
 ) ENGINE=InnoDB;
 

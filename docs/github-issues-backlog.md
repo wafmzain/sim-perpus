@@ -29,7 +29,7 @@ Gunakan daftar di bawah ini untuk membuat **GitHub Milestones (Sprint 1–4)** d
 ### Issue #3: `[US-10] Manajemen Data Koleksi Buku (FR-10)`
 * **Labels:** `priority: high`, `role: petugas`, `sprint-2`
 * **Acceptance Criteria:**
-  - [ ] CRUD lengkap koleksi buku (judul, jenis koleksi, penulis, penerbit, tahun, nomor panggil, no. eksemplar unik, lokasi rak, stok).
+  - [ ] CRUD lengkap koleksi buku (judul, kategori, jenis koleksi, penulis, penerbit, tahun, nomor panggil, no. eksemplar unik, lokasi rak, stok).
   - [ ] Sistem menolak penghapusan buku yang masih berstatus `dipinjam`.
   - [ ] Perubahan data & stok langsung tercermin di katalog pencarian.
 

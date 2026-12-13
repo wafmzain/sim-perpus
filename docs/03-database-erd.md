@@ -1,6 +1,6 @@
 # 🗄️ Perancangan Basis Data (ERD & Kamus Data Final)
 
-Dokumen ini merupakan penyempurnaan dari **Kamus Data (Bab 3.7 Laporan UTS)** yang telah disinkronkan dengan aturan bisnis pada **Bab 1.5 & Bab 3.2**:
+Dokumen ini memuat **ERD Final & Kamus Data** SIM-Perpus yang telah disinkronkan sepenuhnya dengan aturan bisnis pada [`docs/01-srs.md`](01-srs.md) dan skema DDL [`database/schema.sql`](../database/schema.sql):
 * **Penambahan tabel `staff_users`:** Menampung akun Petugas & Pengelola Perpustakaan yang sebelumnya belum terdefinisi namun dirujuk sebagai Foreign Key `username_petugas`.
 * **Standarisasi penamaan:** Seluruh nama tabel dan kolom menggunakan `snake_case` konsisten.
 * **Perbaikan tipe data:** `tanggal_reservasi`, `batas_ambil_reservasi`, dan `waktu_kirim` menggunakan `DATETIME` (bukan `DATE`) agar mendukung batas *hold* **1 × 24 jam** dan urutan kronologis *chat*.
@@ -20,6 +20,7 @@ erDiagram
         varchar(15) no_hp
         enum status_anggota "aktif, non_aktif"
         datetime created_at
+        datetime updated_at
     }
 
     STAFF_USERS {
@@ -29,6 +30,7 @@ erDiagram
         enum role "petugas, pengelola"
         enum status_aktif "aktif, non_aktif"
         datetime created_at
+        datetime updated_at
     }
 
     KOLEKSI_BUKU {
@@ -36,6 +38,7 @@ erDiagram
         varchar(25) no_eksemplar UK
         varchar(30) nomor_panggil
         varchar(150) judul
+        varchar(50) kategori
         enum jenis_koleksi "buku_fisik, jurnal_cetak, referensi_skripsi"
         varchar(100) penulis
         varchar(100) penerbit
@@ -43,6 +46,7 @@ erDiagram
         varchar(30) lokasi_rak
         int stok
         datetime created_at
+        datetime updated_at
     }
 
     TRANSAKSI_PEMINJAMAN {
@@ -57,6 +61,8 @@ erDiagram
         date tanggal_jatuh_tempo
         date tanggal_kembali
         enum status_transaksi "reservasi, dipinjam, selesai, dibatalkan"
+        datetime created_at
+        datetime updated_at
     }
 
     BOOKMARK {
@@ -68,11 +74,12 @@ erDiagram
 
     DENDA {
         int id_denda PK
-        int id_transaksi FK
+        int id_transaksi FK, UK
         int jumlah_hari_telat
         int nominal_denda
         enum status_denda "belum_lunas, lunas"
         date tanggal_bayar
+        datetime created_at
     }
 
     PESAN_CHAT {
@@ -109,6 +116,7 @@ erDiagram
 | `no_hp` | `VARCHAR(15)` | — | Nomor HP / WhatsApp aktif |
 | `status_anggota` | `ENUM('aktif','non_aktif')` | — | Status keaktifan akun |
 | `created_at` | `DATETIME` | — | Waktu pendaftaran akun |
+| `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir data akun |
 
 ### 2.2 Tabel `staff_users`
 | Kolom | Tipe Data | Kunci | Deskripsi |
@@ -119,20 +127,26 @@ erDiagram
 | `role` | `ENUM('petugas','pengelola')` | — | Peran RBAC staf |
 | `status_aktif` | `ENUM('aktif','non_aktif')` | — | Status keaktifan akun |
 | `created_at` | `DATETIME` | — | Waktu pembuatan akun |
+| `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir data staf |
 
 ### 2.3 Tabel `koleksi_buku`
 | Kolom | Tipe Data | Kunci | Deskripsi |
 |---|---|---|---|
 | `id_buku` | `INT` | PK, AI | ID unik koleksi |
-| `no_eksemplar` | `VARCHAR(25)` | UNIQUE | Nomor eksemplar unik koleksi |
+| `no_eksemplar` | `VARCHAR(25)` | UNIQUE | Nomor eksemplar / kode inventaris unik katalog per judul |
 | `nomor_panggil` | `VARCHAR(30)` | — | Nomor panggil (*call number*) |
 | `judul` | `VARCHAR(150)` | — | Judul lengkap koleksi |
+| `kategori` | `VARCHAR(50)` | — | Kategori / subjek koleksi (mis. Informatika, Manajemen, dsb.) |
 | `jenis_koleksi` | `ENUM('buku_fisik','jurnal_cetak','referensi_skripsi')` | — | Jenis koleksi perpustakaan |
 | `penulis` | `VARCHAR(100)` | — | Nama penulis / pengarang |
 | `penerbit` | `VARCHAR(100)` | — | Nama penerbit |
 | `tahun_terbit` | `YEAR` | — | Tahun terbit (4 digit) |
 | `lokasi_rak` | `VARCHAR(30)` | — | Kode lokasi rak fisik |
 | `stok` | `INT` | — | Jumlah eksemplar tersedia (`>= 0`) |
+| `created_at` | `DATETIME` | — | Waktu penambahan data koleksi |
+| `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir data koleksi |
+
+> **Catatan Konvensi:** `no_eksemplar` pada rancangan ini dipakai sebagai kode inventaris unik per entri judul koleksi (yang stok fisiknya dilacak oleh kolom `stok`), sehingga dapat digunakan petugas sebagai kode pencarian cepat pada proses sirkulasi.
 
 ### 2.4 Tabel `transaksi_peminjaman`
 | Kolom | Tipe Data | Kunci | Deskripsi |
@@ -148,6 +162,8 @@ erDiagram
 | `tanggal_jatuh_tempo` | `DATE` | — | Batas wajib kembali (**7 hari kalender** dari `tanggal_pinjam`) |
 | `tanggal_kembali` | `DATE` | — | Tanggal aktual buku dikembalikan |
 | `status_transaksi` | `ENUM('reservasi','dipinjam','selesai','dibatalkan')` | — | Status siklus transaksi |
+| `created_at` | `DATETIME` | — | Waktu pencatatan transaksi |
+| `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir status transaksi |
 
 ### 2.5 Tabel `bookmark`
 | Kolom | Tipe Data | Kunci | Deskripsi |
@@ -161,11 +177,12 @@ erDiagram
 | Kolom | Tipe Data | Kunci | Deskripsi |
 |---|---|---|---|
 | `id_denda` | `INT` | PK, AI | ID unik catatan denda |
-| `id_transaksi` | `INT` | FK → `transaksi_peminjaman(id_transaksi)` | Relasi 1-to-1 ke transaksi |
+| `id_transaksi` | `INT` | FK, UNIQUE → `transaksi_peminjaman(id_transaksi)` | Relasi 1-to-1 ke transaksi |
 | `jumlah_hari_telat` | `INT` | — | Selisih hari melewati `tanggal_jatuh_tempo` |
 | `nominal_denda` | `INT` | — | Total denda (`jumlah_hari_telat × Rp1.000`) |
 | `status_denda` | `ENUM('belum_lunas','lunas')` | — | Status pelunasan denda |
 | `tanggal_bayar` | `DATE` | — | Tanggal verifikasi pembayaran di meja layanan |
+| `created_at` | `DATETIME` | — | Waktu pencatatan denda |
 
 ### 2.7 Tabel `pesan_chat`
 | Kolom | Tipe Data | Kunci | Deskripsi |
