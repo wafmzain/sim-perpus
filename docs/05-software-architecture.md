@@ -1,9 +1,6 @@
 # Perancangan Arsitektur Perangkat Lunak — SIM-Perpus
 
-**Target:** Pertemuan 10 — Rekayasa Perangkat Lunak (RPL)  
-**Proyek:** Sistem Informasi Manajemen Perpustakaan (SIM-Perpus) — Universitas Teknologi Bandung  
-**Tim:** Kelompok 4 TIF RP 25A  
-**Status:** Dalam Pengerjaan (6/7 Selesai — Menunggu ERD)
+**Target:** Pertemuan 10 — Rekayasa Perangkat Lunak (RPL)
 
 ---
 
