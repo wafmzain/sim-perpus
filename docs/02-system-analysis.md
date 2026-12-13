@@ -2,17 +2,6 @@
 
 Dokumen ini berisi kumpulan diagram analisis sistem **SIM-Perpus** dalam format Mermaid — mulai dari *Use Case Diagram*, *Activity Diagram*, *Context Diagram*, hingga *DFD Level 0* dan *Level 1*. Seluruh diagram disusun berdasarkan spesifikasi kebutuhan pada [`docs/01-srs.md`](01-srs.md).
 
-### Ringkasan Perbaikan dari Versi Laporan UTS
-
-Setelah mengevaluasi kembali laporan UTS, kami merapikan beberapa bagian diagram agar konsisten satu sama lain dan siap dijadikan acuan implementasi:
-
-1. **Use Case Diagram:** Memasukkan `UC-01 (Autentikasi)` sepenuhnya ke dalam batas sistem (*system boundary*).
-2. **Activity Diagram `UC-04`:** Menghubungkan semua jalur penolakan (`Tidak`) ke *loop* atau *Final Node* agar tidak ada alur yang buntu, serta menambahkan pengecekan kuota maksimal 3 buku.
-3. **Activity Diagram `UC-08`:** Menambahkan diagram alur pengembalian buku dan perhitungan denda sesuai `FR-08`.
-4. **Context Diagram:** Melengkapi aliran `Data pengembalian` dari Petugas, `Permintaan status & riwayat` dari Mahasiswa, serta `Data login` untuk ketiga peran.
-5. **DFD Level 0:** Menghubungkan proses `1.0` ke seluruh aktor, menghubungkan `D5 Data Denda` ke proses `8.0` untuk laporan denda bulanan, dan memisahkan panah baca/tulis pada setiap *data store*.
-6. **DFD Level 1 (Proses `3.0`):** Menyelaraskan arah panah baca/tulis *data store* sesuai aturan DFD dan menambahkan alur validasi pinjam langsung di proses `3.3`.
-
 ---
 
 ## 1. Use Case Diagram
