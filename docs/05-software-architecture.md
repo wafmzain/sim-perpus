@@ -1,13 +1,13 @@
-# 🏗️ Perancangan Arsitektur Perangkat Lunak — SIM-Perpus
+# Perancangan Arsitektur Perangkat Lunak — SIM-Perpus
 
 **Target:** Pertemuan 10 — Rekayasa Perangkat Lunak (RPL)  
 **Proyek:** Sistem Informasi Manajemen Perpustakaan (SIM-Perpus) — Universitas Teknologi Bandung  
 **Tim:** Kelompok 4 TIF RP 25A  
-**Status:** 🔄 Dalam Pengerjaan (6/7 Selesai — Menunggu ERD)
+**Status:** Dalam Pengerjaan (6/7 Selesai — Menunggu ERD)
 
 ---
 
-## ✅ Checklist Progress (Pertemuan 10)
+## Checklist Progress (Pertemuan 10)
 
 - [x] **1. Gaya arsitektur dan alasan pemilihan**
 - [x] **2. Diagram arsitektur**
@@ -108,8 +108,8 @@ SIM-Perpus menggunakan struktur *deployment* 3 bagian yang sederhana: **Client (
 ```mermaid
 flowchart LR
     subgraph CLIENT["Client (Perangkat Pengguna)"]
-        HP["📱 Browser HP\n(Mahasiswa)"]
-        PC["💻 Browser Laptop\n(Petugas & Pengelola)"]
+        HP["Browser HP\n(Mahasiswa)"]
+        PC["Browser Laptop\n(Petugas & Pengelola)"]
     end
 
     subgraph SERVER["Application Server"]

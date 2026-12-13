@@ -1,6 +1,6 @@
-# 🗄️ Perancangan Basis Data (ERD & Kamus Data Final)
+# Perancangan Basis Data (ERD & Kamus Data) — SIM-Perpus
 
-Dokumen ini memuat **ERD Final & Kamus Data** SIM-Perpus yang telah disinkronkan sepenuhnya dengan aturan bisnis pada [`docs/01-srs.md`](01-srs.md) dan skema DDL [`database/schema.sql`](../database/schema.sql):
+Dokumen ini memuat **Entity Relationship Diagram (ERD)** dan **Kamus Data** SIM-Perpus yang disusun berdasarkan aturan bisnis pada [`docs/01-srs.md`](01-srs.md):
 * **Penambahan tabel `staff_users`:** Menampung akun Petugas & Pengelola Perpustakaan yang sebelumnya belum terdefinisi namun dirujuk sebagai Foreign Key `username_petugas`.
 * **Standarisasi penamaan:** Seluruh nama tabel dan kolom menggunakan `snake_case` konsisten.
 * **Perbaikan tipe data:** `tanggal_reservasi`, `batas_ambil_reservasi`, dan `waktu_kirim` menggunakan `DATETIME` (bukan `DATE`) agar mendukung batas *hold* **1 × 24 jam** dan urutan kronologis *chat*.
@@ -195,4 +195,4 @@ erDiagram
 | `waktu_kirim` | `DATETIME` | — | Tanggal & jam pesan dikirim |
 | `status_baca` | `ENUM('terkirim','dibaca')` | — | Status keterbacaan pesan |
 
-> 💾 File DDL SQL siap eksekusi tersedia di [`database/schema.sql`](../database/schema.sql).
+> Skema DDL SQL akan ditempatkan pada direktori `database/` saat tahap implementasi.

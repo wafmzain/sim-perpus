@@ -1,14 +1,14 @@
-# 🧩 Pemodelan Analisis Sistem (Revisi & Sinkronisasi)
+# Pemodelan Analisis Sistem — SIM-Perpus
 
-Dokumen ini memuat seluruh diagram analisis sistem **SIM-Perpus** dalam format **Mermaid** yang telah diperbaiki dari versi laporan UTS agar memenuhi kaidah baku **UML** dan **DFD Balancing** secara penuh.
+Dokumen ini memuat diagram analisis sistem **SIM-Perpus** dalam format Mermaid (Use Case, Activity Diagram, Context Diagram, serta DFD Level 0 dan Level 1) yang telah diselaraskan dengan kebutuhan pada [`docs/01-srs.md`](01-srs.md).
 
-### Daftar Perbaikan dari Versi UTS
+### Catatan Penyempurnaan dari Versi UTS
 1. **Use Case Diagram:** `UC-01 (Autentikasi)` diposisikan penuh di dalam *system boundary*.
-2. **Activity Diagram UC-04:** Seluruh jalur penolakan (`TIDAK`) kini terhubung ke *loop* / *Final Node* (tidak ada *dead-end*), dilengkapi validasi kuota 3 eksemplar, dan bebas typo.
-3. **Activity Diagram UC-08 (Baru):** Ditambahkan sesuai rujukan pada RTM (`FR-08 / UC-08`).
-4. **Context Diagram:** Ditambahkan aliran masuk `Data pengembalian` dari Petugas dan `Data login` untuk seluruh aktor.
-5. **DFD Level 0:** Proses `1.0` kini melayani ketiga aktor + tabel `D1 Data Pengguna & Anggota`, `D5 Data Denda` terhubung ke `8.0` untuk laporan denda bulanan, dan `D2 <-> 3.0` bersifat baca-tulis.
-6. **DFD Level 1 (Proses 3.0):** Panah "Permintaan..." yang masuk ke Data Store dihapus sesuai aturan baku DFD (membaca data = 1 panah dari Data Store menuju Proses).
+2. **Activity Diagram UC-04:** Seluruh jalur penolakan (`Tidak`) terhubung ke *loop* atau *Final Node* tanpa *dead-end*, serta dilengkapi validasi kuota 3 eksemplar.
+3. **Activity Diagram UC-08:** Ditambahkan untuk melengkapi alur pengembalian buku dan perhitungan denda sesuai `FR-08`.
+4. **Context Diagram:** Ditambahkan aliran masuk `Data pengembalian` dari Petugas, `Permintaan status & riwayat` dari Mahasiswa, serta `Data login` untuk seluruh aktor.
+5. **DFD Level 0:** Proses `1.0` melayani ketiga aktor dengan data store `D1`, `D5 Data Denda` terhubung ke `8.0` untuk laporan denda bulanan, dan seluruh akses data store menggunakan panah baca/tulis terpisah.
+6. **DFD Level 1 (Proses 3.0):** Aliran baca/tulis dari dan ke Data Store disesuaikan dengan aturan baku DFD serta dilengkapi validasi pinjam langsung pada proses `3.3`.
 
 ---
 
@@ -16,9 +16,9 @@ Dokumen ini memuat seluruh diagram analisis sistem **SIM-Perpus** dalam format *
 
 ```mermaid
 flowchart LR
-    MHS["👤 Anggota Perpustakaan (Mahasiswa)"]
-    PTG["👤 Petugas Perpustakaan"]
-    PGL["👤 Pengelola Perpustakaan"]
+    MHS["Anggota Perpustakaan (Mahasiswa)"]
+    PTG["Petugas Perpustakaan"]
+    PGL["Pengelola Perpustakaan"]
 
     subgraph SIM["Sistem Informasi Manajemen Perpustakaan (SIM-Perpus)"]
         direction TB
@@ -309,8 +309,8 @@ Ringkasan verifikasi konsistensi antardiagram yang telah diselaraskan dengan [`d
 
 | Pemeriksaan | Hasil | Detail Konsistensi |
 |---|---|---|
-| **SRS ↔ Use Case Diagram** | ✅ Konsisten | Seluruh `FR-01`–`FR-12` terpetakan ke `UC-01`–`UC-11`, seluruh *use case* terproteksi `<<include>> UC-01` kecuali `UC-02` (publik), dan `UC-01` berada penuh di dalam *system boundary*. |
-| **Use Case ↔ Activity Diagram** | ✅ Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) sesuai dengan skenario Use Case & aturan bisnis (kuota 3 buku, 7 hari, denda Rp1.000/hari, *hold* 1×24 jam) tanpa *dead-end*. |
-| **Context Diagram ↔ DFD Level 0** | ✅ Seimbang (*Balanced*) | 3 entitas eksternal sama (Mahasiswa, Petugas Perpustakaan, Pengelola Perpustakaan); seluruh aliran masuk/keluar (termasuk `Data login` 3 aktor dan `Data pengembalian` Petugas) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
-| **DFD Level 0 (Proses 3.0) ↔ DFD Level 1** | ✅ Seimbang (*Balanced*) | Proses `3.0` diurai menjadi `3.1`–`3.4` dengan entitas eksternal (Mahasiswa & Petugas Perpustakaan) serta data store (`D1`, `D2`, `D3`, `D5`) yang sama; seluruh operasi baca dari data store menggunakan panah satu arah keluar dari data store menuju proses. |
+| **SRS ↔ Use Case Diagram** | Konsisten | Seluruh `FR-01`–`FR-12` terpetakan ke `UC-01`–`UC-11`, seluruh *use case* terproteksi `<<include>> UC-01` kecuali `UC-02` (publik), dan `UC-01` berada penuh di dalam *system boundary*. |
+| **Use Case ↔ Activity Diagram** | Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) sesuai dengan skenario Use Case & aturan bisnis (kuota 3 buku, 7 hari, denda Rp1.000/hari, *hold* 1×24 jam) tanpa *dead-end*. |
+| **Context Diagram ↔ DFD Level 0** | Seimbang (*Balanced*) | 3 entitas eksternal sama (Mahasiswa, Petugas Perpustakaan, Pengelola Perpustakaan); seluruh aliran masuk/keluar (termasuk `Data login` 3 aktor dan `Data pengembalian` Petugas) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
+| **DFD Level 0 (Proses 3.0) ↔ DFD Level 1** | Seimbang (*Balanced*) | Proses `3.0` diurai menjadi `3.1`–`3.4` dengan entitas eksternal (Mahasiswa & Petugas Perpustakaan) serta data store (`D1`, `D2`, `D3`, `D5`) yang sama; seluruh operasi baca dari data store menggunakan panah satu arah keluar dari data store menuju proses. |
 

@@ -1,4 +1,4 @@
-# 📄 Software Requirements Specification (SRS) — SIM-Perpus
+# Software Requirements Specification (SRS) — SIM-Perpus
 
 **Sistem Informasi Manajemen Perpustakaan (SIM-Perpus)**  
 **Universitas Teknologi Bandung — Kelompok 4 TIF RP 25A (2026)**

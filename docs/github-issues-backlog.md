@@ -1,6 +1,6 @@
-# 📋 GitHub Issues Backlog (US-01 s/d US-12)
+# Daftar Backlog Issues (US-01 s/d US-12) — SIM-Perpus
 
-Gunakan daftar di bawah ini untuk membuat **GitHub Milestones (Sprint 1–4)** dan **GitHub Issues** pada tab *Issues* & *Projects* repositori `sim-perpus`.
+Daftar berikut digunakan sebagai acuan pembuatan Milestone (Sprint 1–4) dan Issues pada repositori `sim-perpus`.
 
 ---
 
