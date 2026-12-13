@@ -2,15 +2,6 @@
 
 Dokumen ini merancang struktur basis data **SIM-Perpus** melalui *Entity Relationship Diagram* (ERD) dan Kamus Data (*Data Dictionary*). Seluruh tabel dan kolomnya disusun mengikuti aturan bisnis di [`docs/01-srs.md`](01-srs.md) agar langsung siap diterjemahkan ke skema SQL saat tahap implementasi.
 
-### Ringkasan Perbaikan dari Kamus Data Versi UTS
-
-Saat meninjau ulang Kamus Data di laporan UTS, kami melakukan empat penyesuaian penting:
-
-- **Menambahkan tabel `staff_users`:** Sebelumnya kolom `username_petugas` sudah dipakai sebagai *Foreign Key*, tetapi tabel induknya belum didefinisikan. Tabel ini menampung akun Petugas dan Pengelola Perpustakaan.
-- **Menyeragamkan penamaan:** Semua nama tabel dan kolom memakai `snake_case` agar konsisten di seluruh basis data.
-- **Memperbaiki tipe data waktu:** Kolom `tanggal_reservasi`, `batas_ambil_reservasi`, `tanggal_simpan`, dan `waktu_kirim` memakai `DATETIME` (bukan `DATE`) agar batas *hold* **1 × 24 jam** dan urutan waktu *chat* bisa dicatat dengan akurat.
-- **Menyelaraskan aturan bisnis:** Masa pinjam diseragamkan menjadi **7 hari kalender**, denda **Rp1.000/hari**, serta jenis koleksi mencakup `buku_fisik`, `jurnal_cetak`, dan `referensi_skripsi` (plus kolom `kategori` untuk pencarian).
-
 ---
 
 ## 1. Entity Relationship Diagram (ERD)
