@@ -118,13 +118,46 @@ sim-perpus/
 
 ## Tim Pengembang
 
+<div align="center">
+
 **Kelompok 4 — TIF RP 25A**  
 Departemen Teknik Informatika, Universitas Teknologi Bandung
 
-| Nama | NIM |
-| --- | --- |
-| Muhammad Dzikri Awaludin | 25552011251 |
-| Rena Lidia | 25552011187 |
-| Salman Ananda Yustie | 25552011100 |
-| Taufik Hidayat | 25552011096 |
-| Wafi Muhammad Zain | 25552011290 |
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="docs/assets/avatars/dzikri.svg" width="88" alt="Muhammad Dzikri Awaludin" /><br />
+      <b>Muhammad Dzikri Awaludin</b><br />
+      <sub><code>25552011251</code></sub>
+    </td>
+    <td align="center" width="220">
+      <img src="docs/assets/avatars/rena.svg" width="88" alt="Rena Lidia" /><br />
+      <b>Rena Lidia</b><br />
+      <sub><code>25552011187</code></sub>
+    </td>
+    <td align="center" width="220">
+      <img src="docs/assets/avatars/salman.svg" width="88" alt="Salman Ananda Yustie" /><br />
+      <b>Salman Ananda Yustie</b><br />
+      <sub><code>25552011100</code></sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="240">
+      <img src="docs/assets/avatars/taufik.svg" width="88" alt="Taufik Hidayat" /><br />
+      <b>Taufik Hidayat</b><br />
+      <sub><code>25552011096</code></sub>
+    </td>
+    <td align="center" width="240">
+      <a href="https://github.com/wafmzain">
+        <img src="https://github.com/wafmzain.png?size=160" width="88" alt="Wafi Muhammad Zain" /><br />
+        <b>Wafi Muhammad Zain</b>
+      </a><br />
+      <sub><code>25552011290</code></sub>
+    </td>
+  </tr>
+</table>
+
+</div>
