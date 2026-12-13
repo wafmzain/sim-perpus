@@ -1,108 +1,143 @@
-# Software Requirements Specification (SRS) — SIM-Perpus
+# Spesifikasi Kebutuhan Perangkat Lunak (SRS) — SIM-Perpus
 
 **Sistem Informasi Manajemen Perpustakaan (SIM-Perpus)**  
-**Universitas Teknologi Bandung — Kelompok 4 TIF RP 25A (2026)**
+Kelompok 4 TIF RP 25A — Universitas Teknologi Bandung (2026)
+
+Dokumen ini merangkum seluruh kebutuhan sistem **SIM-Perpus** sebelum masuk ke tahap perancangan, pembuatan basis data, implementasi, dan pengujian. Tujuannya sederhana: supaya seluruh anggota tim punya acuan yang sama tentang fitur apa yang dibangun, siapa penggunanya, dan aturan apa yang berlaku di dalamnya.
 
 ---
 
 ## 1. Pendahuluan
 
-### 1.1 Latar Belakang & Identifikasi Masalah
-Berdasarkan hasil wawancara, kuesioner, dan observasi langsung di Perpustakaan Universitas Teknologi Bandung, terdapat lima permasalahan utama:
-1. Mahasiswa tidak dapat memeriksa ketersediaan stok dan lokasi rak secara *real-time* sebelum berkunjung.
-2. Anggota belum memiliki sarana mandiri untuk memantau pinjaman aktif, jatuh tempo, dan riwayat peminjaman.
-3. Belum tersedia fasilitas reservasi peminjaman daring untuk mengamankan stok sementara sebelum pengambilan fisik.
-4. Pendaftaran anggota baru, pengecekan status pinjaman, dan pencatatan sirkulasi di meja layanan memicu antrean pada jam sibuk.
-5. Belum ada layanan *chat* bantuan daring antara anggota dan petugas, serta rekapitulasi laporan bulanan masih memakan waktu.
+### 1.1 Latar Belakang & Masalah di Lapangan
+
+Sebelum menyusun daftar fitur, kami mengumpulkan informasi lewat wawancara, penyebaran kuesioner ke mahasiswa, dan pengamatan langsung di Perpustakaan Universitas Teknologi Bandung. Meskipun di sisi internal perpustakaan sudah memakai *Senayan Library Management System* (SLiMS), di lapangan masih ada lima kendala yang sering dialami pengguna:
+
+1. **Stok dan letak rak tidak bisa dicek dari luar.** Mahasiswa harus datang langsung ke perpustakaan dulu hanya untuk tahu apakah buku yang dicari sedang tersedia dan ada di rak mana.
+2. **Belum ada halaman pemantauan pinjaman mandiri.** Anggota kesulitan mengecek buku apa saja yang sedang dipinjam, kapan tanggal jatuh temponya, dan bagaimana riwayat peminjaman sebelumnya.
+3. **Belum ada reservasi buku secara daring.** Sering kali buku yang sebenarnya tersedia malah keburu dipinjam orang lain sebelum mahasiswa sempat datang ke perpustakaan.
+4. **Antrean di meja layanan saat jam sibuk.** Pendaftaran anggota baru, pengecekan status pinjaman, hingga pencatatan sirkulasi masih dilakukan langsung di tempat.
+5. **Tanya jawab dan rekap laporan masih lambat.** Belum ada fitur *chat* daring antara mahasiswa dan petugas, sementara rekap laporan bulanan masih memakan waktu.
 
 ### 1.2 Tujuan Pengembangan
-* Menyediakan pencarian katalog koleksi (buku fisik, jurnal cetak, referensi skripsi) beserta stok & lokasi rak *real-time*.
-* Menyediakan reservasi peminjaman daring (*hold* 1×24 jam) dengan Kode Reservasi Digital.
-* Memudahkan mahasiswa memantau pinjaman aktif, jatuh tempo, riwayat pinjaman, dan berkonsultasi via *chat*.
-* Membantu petugas mengelola data anggota, inventaris koleksi, verifikasi reservasi, sirkulasi, dan perhitungan denda otomatis.
-* Menyediakan laporan statistik sirkulasi bulanan bagi pengelola perpustakaan.
 
-### 1.3 Batasan Sistem & Aturan Bisnis Baku
-1. Aplikasi berbasis web responsif (*desktop* & *mobile*).
-2. Tiga peran pengguna terpisah (RBAC): **Anggota (Mahasiswa)**, **Petugas Perpustakaan**, dan **Pengelola Perpustakaan**.
-3. Jenis koleksi: **Buku Fisik**, **Jurnal Cetak**, dan **Referensi Skripsi** dengan *call number*, lokasi rak, dan nomor eksemplar unik.
-4. Batas pengambilan reservasi daring: **1 × 24 jam** (batal otomatis & stok kembali tersedia bila melewati batas).
-5. Pengambilan dan pengembalian fisik tetap dilakukan di meja layanan dengan verifikasi petugas.
-6. Kuota maksimal: **3 eksemplar** per anggota; masa pinjam standar: **7 hari kalender**; denda keterlambatan: **Rp1.000 / hari / eksemplar**.
-7. Tidak mencakup *payment gateway* denda maupun layanan pengiriman fisik buku.
-8. Pelaporan berfokus pada rekapitulasi peminjaman, pengembalian, dan denda berdasarkan filter bulan dan tahun.
+SIM-Perpus dirancang untuk menjawab kelima masalah di atas dengan target sebagai berikut:
 
-### 1.4 Model Proses Pengembangan
-Pengembangan menerapkan **Model Agile + Prototype**:
-* Iteratif bertahap per *sprint* untuk mempermudah pembagian kerja 5 anggota tim.
-* Validasi antarmuka responsif (*smartphone* & *laptop*) sejak awal melalui purwarupa (*prototype*).
+- Memudahkan mahasiswa mencari koleksi (buku fisik, jurnal cetak, dan referensi skripsi) sekaligus melihat stok aktual dan lokasi raknya secara *real-time*.
+- Menyediakan fitur reservasi daring dengan penahanan stok (*hold*) selama 1 × 24 jam dan Kode Reservasi Digital.
+- Memberi akses mandiri bagi mahasiswa untuk memantau pinjaman aktif, jatuh tempo, riwayat peminjaman, serta bertanya ke petugas lewat fitur *chat*.
+- Membantu petugas mengelola data anggota, inventaris koleksi, verifikasi reservasi, sirkulasi pinjam-kembali, dan perhitungan denda secara otomatis.
+- Menyajikan rekap laporan statistik sirkulasi bulanan untuk pengelola perpustakaan.
 
----
+### 1.3 Batasan Sistem & Aturan Bisnis
 
-## 2. Stakeholder, Aktor & Hak Akses (RBAC)
+Agar ruang lingkup proyek tetap terarah selama satu semester, kami menetapkan batasan sistem dan aturan peminjaman berikut.
 
-| Aktor | Kredensial | Hak Akses & Wewenang |
-|---|---|---|
-| **Anggota Perpustakaan (Mahasiswa)** | NIM + Password | Pencarian katalog & detail buku (publik/login), kelola *bookmark*, ajukan/batalkan reservasi, pantau status & riwayat pinjam, kirim pesan *chat* bantuan. |
-| **Petugas Perpustakaan** | Username + Password | Verifikasi kode reservasi, catat pinjam langsung, proses pengembalian & verifikasi denda, kelola data anggota (CRUD), kelola data koleksi & stok (CRUD), balas *chat* mahasiswa. |
-| **Pengelola Perpustakaan** | Username + Password | Lihat dasbor ringkasan sirkulasi, filter laporan statistik bulanan (peminjaman, pengembalian, denda), unduh/cetak laporan. |
+**Aturan Sirkulasi Baku**
 
----
+| Aspek | Ketentuan |
+| --- | --- |
+| Jenis koleksi | Buku Fisik, Jurnal Cetak, dan Referensi Skripsi (memiliki *call number*, lokasi rak, dan nomor eksemplar unik) |
+| Kuota peminjaman | Maksimal **3 eksemplar** per anggota |
+| Lama peminjaman | **7 hari kalender** |
+| Denda keterlambatan | **Rp1.000** per hari per eksemplar |
+| Batas ambil reservasi | **1 × 24 jam** (batal otomatis dan stok kembali tersedia jika terlewat) |
 
-## 3. Kebutuhan Fungsional (Functional Requirements)
+**Batasan Ruang Lingkup**
 
-| ID | Fitur / Fungsi | Deskripsi Kebutuhan |
-|---|---|---|
-| **FR-01** | Autentikasi (Login) Pengguna | Login untuk mahasiswa (NIM), petugas, dan pengelola (Username) dengan kata sandi terenkripsi dan pemisahan hak akses (RBAC). |
-| **FR-02** | Detail Informasi Buku | Menampilkan informasi lengkap koleksi: judul, penulis, penerbit, tahun terbit, nomor panggil, lokasi rak, dan stok aktual. |
-| **FR-03** | Pencarian Katalog Buku | Pencarian berdasarkan kata kunci (judul, penulis, kategori) dengan status ketersediaan stok *real-time*. |
-| **FR-04** | Simpan Buku (*Bookmark*) | Menyimpan, melihat daftar, dan menghapus koleksi pilihan pada daftar simpanan pribadi mahasiswa. |
-| **FR-05** | Reservasi Peminjaman Daring | Mengajukan reservasi saat stok tersedia (`stok > 0`), menahan stok sementara (1×24 jam), dan menerbitkan Kode Reservasi Digital. |
-| **FR-06** | Riwayat & Status Peminjaman | Menampilkan daftar pinjaman aktif, tanggal jatuh tempo, estimasi denda, dan riwayat pinjaman selesai. |
-| **FR-07** | Konfirmasi Peminjaman Buku | Petugas memverifikasi kode reservasi atau mencatat pinjam langsung, lalu mengubah status transaksi menjadi `Dipinjam`. |
-| **FR-08** | Pengembalian & Perhitungan Denda | Petugas memproses pengembalian berdasarkan NIM/kode buku, menghitung denda otomatis (`hari_telat × Rp1.000`), mengubah status menjadi `Selesai`, dan mengembalikan stok (+1). |
-| **FR-09** | Manajemen Data Anggota | Petugas mendaftarkan, mengubah, dan menonaktifkan data anggota (Nama, NIM, Prodi, No. HP) dengan validasi keunikan NIM. |
-| **FR-10** | Manajemen Data Koleksi Buku | Petugas menambah, mengubah informasi/stok, dan menghapus data koleksi buku (ditolak jika sedang dipinjam). |
-| **FR-11** | Pelaporan Statistik Bulanan | Rekapitulasi transaksi peminjaman, pengembalian, dan denda berdasarkan filter bulan & tahun dengan opsi unduh/cetak. |
-| **FR-12** | Layanan Pesan Bantuan (*Chat*) | Pesan teks dua arah antara mahasiswa dan petugas yang tersimpan secara kronologis. |
+- Aplikasi berbasis web responsif yang nyaman dibuka lewat *smartphone* maupun laptop.
+- Hak akses dipisah untuk tiga peran: **Anggota (Mahasiswa)**, **Petugas Perpustakaan**, dan **Pengelola Perpustakaan**.
+- Pengambilan buku hasil reservasi, pengembalian fisik, dan pembayaran denda tetap dilakukan langsung di meja layanan dengan verifikasi petugas.
+- Sistem tidak mencakup pembayaran denda lewat *payment gateway* maupun layanan pengiriman buku ke alamat mahasiswa.
+- Fitur pelaporan fokus pada rekap peminjaman, pengembalian, dan denda berdasarkan filter bulan dan tahun.
+
+### 1.4 Metode Pengembangan
+
+Kami memilih gabungan **Model Agile dan Prototype** dengan dua alasan utama:
+
+- **Pembagian kerja lebih rapi:** Pekerjaan dibagi bertahap per *sprint*, sehingga 5 anggota tim bisa mengerjakan modul masing-masing lalu mengujinya secara berkala.
+- **Tampilan bisa dicek lebih awal:** Karena web ini akan sering dibuka dari HP maupun laptop, pembuatan purwarupa (*prototype*) di awal membantu memastikan tata letaknya nyaman dipakai sebelum masuk ke tahap pengodean.
 
 ---
 
-## 4. Kebutuhan Nonfungsional (Nonfunctional Requirements)
+## 2. Pengguna Sistem & Hak Akses (RBAC)
 
-| ID | Kategori | Spesifikasi Terukur | Mekanisme Verifikasi |
-|---|---|---|---|
-| **NF-01** | Keamanan (*Security*) | Pembatasan akses berbasis peran (RBAC) dan penyimpanan kata sandi terenkripsi (*password hashing*). | Uji akses URL langsung antarperan & inspeksi kolom *password* di DB. |
-| **NF-02** | Kinerja (*Performance*) | Waktu respons pencarian katalog & muat halaman **< 2 detik** hingga 100 pengguna bersamaan. | *Load testing* & pengukuran *response time*. |
-| **NF-03** | Kebolehgunaan (*Usability*) | Antarmuka intuitif dan mudah digunakan tanpa pelatihan rumit. | *Usability testing* dengan perwakilan mahasiswa & petugas. |
-| **NF-04** | Ketersediaan (*Availability*) | Beroperasi daring dengan target *uptime* minimal **99,5% / bulan**. | Pemantauan *uptime* server selama uji operasional. |
-| **NF-05** | Kompatibilitas & Portabilitas | Desain responsif (*mobile* & *desktop*) pada Chrome, Firefox, dan Safari. | Pengujian lintas perangkat & lintas peramban. |
+SIM-Perpus membagi akses pengguna menggunakan *Role-Based Access Control* (RBAC) agar setiap peran hanya bisa membuka menu sesuai tugasnya.
+
+| Peran | Cara Login | Hal yang Bisa Dilakukan |
+| --- | --- | --- |
+| **Anggota (Mahasiswa)** | NIM + Password | Mencari katalog dan melihat detail buku (bisa tanpa login), mengelola *bookmark*, mengajukan atau membatalkan reservasi, memantau pinjaman aktif dan riwayatnya, serta mengirim *chat* bantuan. |
+| **Petugas Perpustakaan** | Username + Password | Memverifikasi kode reservasi, mencatat peminjaman langsung, memproses pengembalian dan denda, mengelola data anggota (CRUD), mengelola data koleksi dan stok (CRUD), serta membalas *chat* mahasiswa. |
+| **Pengelola Perpustakaan** | Username + Password | Melihat dasbor ringkasan sirkulasi, menyaring laporan statistik bulanan (peminjaman, pengembalian, denda), lalu mengunduh atau mencetak laporannya. |
 
 ---
 
-## 5. User Story & Matriks Prioritas
+## 3. Kebutuhan Fungsional (`FR-01` – `FR-12`)
 
-| ID US | ID FR | Ringkasan | High Priority (MVP / Inti) | Medium Priority | Low Priority |
-|---|---|---|---|---|---|
-| **US-01** | FR-01 | Autentikasi | Login NIM/Username + *hashed password* + RBAC | *Remember Me* & *show/hide password* | Log waktu login terakhir |
-| **US-02** | FR-02 | Detail Buku | Info bibliografi, nomor panggil, lokasi rak, stok aktual | Abstrak / sinopsis ringkas | Ulasan / *rating* buku |
-| **US-03** | FR-03 | Pencarian Katalog | Pencarian judul/penulis/kategori + stok *real-time* | Filter jenis koleksi & tahun terbit | *Autocomplete* pencarian |
-| **US-04** | FR-04 | *Bookmark* | Tombol simpan & halaman daftar *bookmark* pribadi | Pengelompokan / catatan singkat | Ekspor *bookmark* ke PDF |
-| **US-05** | FR-05 | Reservasi Daring | Validasi akun/denda/kuota, *hold* stok 24 jam, kode reservasi | Batal reservasi mandiri oleh mahasiswa | Notifikasi pengingat batas ambil |
-| **US-06** | FR-06 | Status & Riwayat | Daftar pinjam aktif, jatuh tempo, arsip riwayat | Penanda warna mendekati jatuh tempo | Unduh bukti bebas pustaka |
-| **US-07** | FR-07 | Konfirmasi Pinjam | Verifikasi kode reservasi & catat pinjam langsung | Cetak struk transaksi | *Scan barcode* KTM |
-| **US-08** | FR-08 | Pengembalian & Denda | Proses kembali via NIM/kode, hitung denda otomatis, stok +1 | Rincian riwayat bayar denda | Peringatan keterlambatan di dasbor |
-| **US-09** | FR-09 | Manajemen Anggota | CRUD anggota + nonaktifkan + validasi NIM unik | Cari & filter berdasarkan prodi | Reset password oleh petugas |
-| **US-10** | FR-10 | Manajemen Koleksi | CRUD buku, lokasi rak, nomor eksemplar, stok | Filter berdasarkan rak/kategori | Impor massal CSV |
-| **US-11** | FR-11 | Laporan Bulanan | Rekap tabel pinjam, kembali, & denda per bulan/tahun | Grafik tren + ekspor PDF/Excel | Perbandingan antarbulan/tahun |
-| **US-12** | FR-12 | *Chat* Bantuan | Percakapan teks dua arah mahasiswa ↔ petugas | Indikator pesan belum dibaca (*unread*) | Template jawaban cepat petugas |
+Kebutuhan fungsional menjelaskan fitur utama yang harus bisa dijalankan oleh sistem. Setiap fitur diberi kode `FR-01` sampai `FR-12` supaya mudah dilacak ke diagram analisis dan daftar pengujian.
+
+| ID | Fitur | Penjelasan Kebutuhan |
+| --- | --- | --- |
+| **FR-01** | Autentikasi (Login) | Pengguna masuk ke sistem memakai NIM (mahasiswa) atau Username (petugas/pengelola) dengan kata sandi terenkripsi, lalu diarahkan ke halaman sesuai perannya (RBAC). |
+| **FR-02** | Detail Informasi Buku | Menampilkan rincian koleksi secara lengkap: judul, penulis, penerbit, tahun terbit, nomor panggil, lokasi rak, dan jumlah stok yang benar-benar tersedia. |
+| **FR-03** | Pencarian Katalog Buku | Menyediakan pencarian koleksi berdasarkan kata kunci judul, penulis, atau kategori dengan status stok *real-time*. |
+| **FR-04** | Simpan Buku (*Bookmark*) | Memungkinkan mahasiswa menyimpan buku pilihan ke daftar *bookmark* pribadi, membukanya kembali, atau menghapusnya dari daftar. |
+| **FR-05** | Reservasi Peminjaman Daring | Mahasiswa bisa memesan buku secara daring jika stok tersedia (`stok > 0`). Sistem menahan stok sementara selama 1 × 24 jam dan menerbitkan Kode Reservasi Digital. |
+| **FR-06** | Riwayat & Status Peminjaman | Menampilkan daftar buku yang sedang dipinjam, tanggal jatuh tempo, estimasi denda jika terlambat, serta arsip riwayat pinjaman yang sudah selesai. |
+| **FR-07** | Konfirmasi Peminjaman | Petugas memverifikasi kode reservasi mahasiswa (atau mencatat pinjam langsung di meja layanan) lalu mengubah status transaksi menjadi `Dipinjam`. |
+| **FR-08** | Pengembalian & Hitung Denda | Petugas memproses pengembalian lewat NIM atau kode buku. Sistem menghitung denda otomatis (`hari_telat × Rp1.000`), mengubah status menjadi `Selesai`, dan mengembalikan stok (`+1`). |
+| **FR-09** | Manajemen Data Anggota | Petugas bisa menambah, mengubah, dan menonaktifkan data anggota (Nama, NIM, Prodi, No. HP) dengan pengecekan agar NIM tidak duplikat. |
+| **FR-10** | Manajemen Data Koleksi | Petugas bisa menambah, mengubah info/stok, dan menghapus data buku. Penghapusan otomatis ditolak jika buku masih berstatus dipinjam. |
+| **FR-11** | Pelaporan Statistik Bulanan | Menyajikan rekap jumlah peminjaman, pengembalian, dan total denda berdasarkan filter bulan dan tahun, lengkap dengan opsi unduh atau cetak. |
+| **FR-12** | Layanan Pesan Bantuan (*Chat*) | Menyediakan ruang *chat* teks dua arah antara mahasiswa dan petugas yang tersimpan berurutan sesuai waktu kirim. |
+
+---
+
+## 4. Kebutuhan Nonfungsional (`NF-01` – `NF-05`)
+
+Selain fitur, sistem juga harus memenuhi standar kualitas tertentu agar aman, cepat, dan nyaman digunakan sehari-hari.
+
+| ID | Aspek | Target yang Harus Dipenuhi | Cara Pengujian / Verifikasi |
+| --- | --- | --- | --- |
+| **NF-01** | Keamanan (*Security*) | Hak akses dibatasi di sisi server sesuai peran (RBAC), dan kata sandi wajib disimpan dalam bentuk *hash* (bukan teks biasa). | Uji akses langsung URL antarperan (harus ditolak) dan cek isi kolom kata sandi di basis data. |
+| **NF-02** | Kinerja (*Performance*) | Pencarian katalog dan pemuatan halaman merespons dalam waktu **< 2 detik** hingga 100 pengguna bersamaan. | Pengujian beban (*load testing*) dan pengukuran waktu respons halaman. |
+| **NF-03** | Kebolehgunaan (*Usability*) | Tampilan mudah dipahami sehingga mahasiswa dan petugas bisa menggunakannya tanpa pelatihan rumit. | Uji coba langsung (*usability testing*) ke perwakilan mahasiswa dan petugas. |
+| **NF-04** | Ketersediaan (*Availability*) | Aplikasi web dapat diakses daring dengan target *uptime* minimal **99,5% per bulan**. | Pemantauan log waktu aktif server selama masa uji operasional. |
+| **NF-05** | Kompatibilitas & Portabilitas | Tampilan responsif di layar HP maupun laptop, serta berjalan normal di Chrome, Firefox, dan Safari. | Uji tampilan di berbagai ukuran layar dan peramban. |
+
+---
+
+## 5. User Story & Pembagian Prioritas (`US-01` – `US-12`)
+
+Untuk menentukan urutan pengerjaan tiap *sprint*, setiap kebutuhan fungsional diterjemahkan menjadi *user story* dan dibagi ke dalam tiga tingkat prioritas:
+
+- **High Priority (Inti / MVP):** Fitur wajib yang harus selesai terlebih dahulu agar alur utama perpustakaan bisa berjalan.
+- **Medium Priority:** Fitur penyempurna yang meningkatkan kenyamanan operasional.
+- **Low Priority:** Fitur tambahan yang dikerjakan jika waktu pengembangan masih mencukupi.
+
+| ID US | ID FR | Ringkasan | High Priority (Inti) | Medium Priority | Low Priority |
+| --- | --- | --- | --- | --- | --- |
+| **US-01** | FR-01 | Autentikasi | Login NIM/Username, *hashed password*, dan RBAC | *Remember Me* & tombol lihat/sembunyikan kata sandi | Catatan waktu login terakhir |
+| **US-02** | FR-02 | Detail Buku | Info bibliografi, nomor panggil, lokasi rak, dan stok aktual | Ringkasan / abstrak singkat buku | Ulasan atau *rating* buku |
+| **US-03** | FR-03 | Pencarian Katalog | Pencarian judul/penulis/kategori + stok *real-time* | Filter jenis koleksi dan tahun terbit | Saran kata kunci otomatis (*autocomplete*) |
+| **US-04** | FR-04 | *Bookmark* | Tombol simpan dan halaman daftar *bookmark* pribadi | Pengelompokan atau catatan singkat | Ekspor daftar *bookmark* ke PDF |
+| **US-05** | FR-05 | Reservasi Daring | Cek kelayakan akun/denda/kuota, *hold* stok 24 jam, kode reservasi | Pembatalan reservasi mandiri oleh mahasiswa | Pengingat batas waktu pengambilan |
+| **US-06** | FR-06 | Status & Riwayat | Daftar pinjaman aktif, jatuh tempo, dan arsip riwayat | Penanda warna saat mendekati jatuh tempo | Unduh bukti bebas pustaka |
+| **US-07** | FR-07 | Konfirmasi Pinjam | Verifikasi kode reservasi dan catat pinjam langsung | Cetak struk peminjaman | *Scan barcode* KTM |
+| **US-08** | FR-08 | Pengembalian & Denda | Proses kembali via NIM/kode, hitung denda otomatis, stok `+1` | Rincian riwayat pembayaran denda | Daftar keterlambatan aktif di dasbor petugas |
+| **US-09** | FR-09 | Manajemen Anggota | CRUD anggota, ubah status aktif/nonaktif, validasi NIM unik | Cari dan filter berdasarkan prodi | Reset kata sandi oleh petugas |
+| **US-10** | FR-10 | Manajemen Koleksi | CRUD buku, lokasi rak, nomor eksemplar, dan stok | Filter berdasarkan rak atau kategori | Impor data buku massal via CSV |
+| **US-11** | FR-11 | Laporan Bulanan | Tabel rekap pinjam, kembali, dan denda per bulan/tahun | Grafik tren + ekspor PDF/Excel | Perbandingan antarbulan atau antartahun |
+| **US-12** | FR-12 | *Chat* Bantuan | Percakapan teks dua arah mahasiswa ↔ petugas | Penanda pesan belum dibaca (*unread*) | Template balasan cepat untuk petugas |
 
 ---
 
 ## 6. Requirements Traceability Matrix (RTM)
 
+Tabel di bawah ini memetakan hubungan dari setiap kebutuhan fungsional (`FR`) ke *User Story* (`US`), *Use Case* (`UC`), diagram proses (`DFD` / `Activity Diagram`), hingga skenario pengujian (`TC`). Dengan pemetaan ini, kami bisa memastikan tidak ada fitur yang terlewat dari tahap analisis sampai pengujian.
+
 | ID FR | ID US | Nama Kebutuhan | Use Case | Model Proses & Aktivitas | Test Case |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FR-01 | US-01 | Autentikasi & Manajemen Sesi | UC-01 | DFD Lv.0 (1.0); Activity UC-04 | TC-01, TC-02 |
 | FR-02 | US-02 | Detail Informasi & Lokasi Rak | UC-02 | DFD Lv.0 (2.0) | TC-03 |
 | FR-03 | US-03 | Pencarian Katalog & Stok Real-Time | UC-02 | DFD Lv.0 (2.0) | TC-04 |
