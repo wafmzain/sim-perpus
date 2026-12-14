@@ -146,8 +146,9 @@ Departemen Teknik Informatika, Universitas Teknologi Bandung
 <table>
   <tr>
     <td align="center" width="240">
-      <img src="docs/assets/avatars/taufik.svg" width="88" alt="Taufik Hidayat" /><br />
-      <b>Taufik Hidayat</b><br />
+      <a href="https://github.com/taufik911">
+        <img src="https://github.com/taufik911.png?size=160" width="88" alt="Taufik Hidayat" /><br />
+        <b>Taufik Hidayat</b><br />
       <sub><code>25552011096</code></sub>
     </td>
     <td align="center" width="240">
