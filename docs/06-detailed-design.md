@@ -1,7 +1,6 @@
 # Desain Rinci (Detailed Design) — SIM-Perpus
 
-**Proyek:** Sistem Informasi Manajemen Perpustakaan (SIM-Perpus)  
-**Tim:** Kelompok 4 TIF RP 25A — Universitas Teknologi Bandung (2026)  
+
 **Acuan Dokumen:** [`01-srs.md`](01-srs.md), [`02-system-analysis.md`](02-system-analysis.md), [`03-database-erd.md`](03-database-erd.md), [`04-test-plan-and-report.md`](04-test-plan-and-report.md), [`05-software-architecture.md`](05-software-architecture.md)
 
 ---
@@ -426,13 +425,3 @@ END FUNCTION
 
 ---
 
-## 7. Ringkasan Output Akhir
-
-* **Laporan Desain Rinci:** Gabungkan dokumen ini (`docs/06-detailed-design.md`) dengan *wireframe* UI yang sudah dilengkapi, lalu ekspor ke format **PDF**.
-* **Presentasi Singkat (maks. 10 menit):**
-  1. Slide 1: Judul, Anggota Kelompok 4, dan Ringkasan Ruang Lingkup (SRS).
-  2. Slide 2: Desain Arsitektur 3-Tier & 7 Komponen Modular Monolith.
-  3. Slide 3: Class Diagram (7 entitas sesuai Kamus Data).
-  4. Slide 4: Sequence Diagram (`UC-04` Reservasi & `UC-05` Cek Status).
-  5. Slide 5: Kontrak API (`POST /api/reservasi` & `GET /api/peminjaman/{kode_reservasi}`).
-  6. Slide 6: Desain UI (*Wireframe*) & Pseudocode inti (Reservasi, Denda, Auto-Expire).
