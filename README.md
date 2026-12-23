@@ -30,14 +30,20 @@ SIM-Perpus memisahkan hak akses pengguna menggunakan **Role-Based Access Control
 - **Status & Riwayat Pinjaman:** Memantau pinjaman aktif, tanggal jatuh tempo, estimasi denda, dan riwayat selesai.
 - **Chat Bantuan:** Mengirim pertanyaan langsung ke petugas perpustakaan.
 
+Navigasi mahasiswa: Dashboard, Katalog Buku, Bookmark Saya, Reservasi Saya, Peminjaman & Riwayat, Chat Bantuan, Profil Saya, dan Keluar.
+
 ### Petugas Perpustakaan
 - **Konfirmasi & Sirkulasi:** Memverifikasi Kode Reservasi Digital atau mencatat peminjaman langsung di meja layanan.
 - **Pengembalian & Denda Otomatis:** Memproses pengembalian berdasarkan NIM/kode buku dengan perhitungan denda otomatis dan pembaruan stok.
 - **Manajemen Master Data:** Mengelola data anggota (validasi NIM unik, status aktif/nonaktif) dan data koleksi buku.
 - **Layanan Bantuan:** Membalas pertanyaan mahasiswa secara kronologis.
 
+Navigasi petugas dikelompokkan menjadi Layanan Sirkulasi (Dashboard, Reservasi Masuk, Peminjaman Langsung, Pengembalian Buku, Denda), Manajemen Data (Data Anggota, Data Koleksi Buku), dan Komunikasi (Chat Mahasiswa).
+
 ### Pengelola Perpustakaan
 - **Dasbor & Laporan Bulanan:** Melihat ringkasan aktivitas sirkulasi serta menyaring, mengunduh, atau mencetak laporan peminjaman, pengembalian, dan denda berdasarkan bulan dan tahun.
+
+Navigasi pengelola: Dashboard dan Laporan Statistik.
 
 ## Aturan Sirkulasi
 
