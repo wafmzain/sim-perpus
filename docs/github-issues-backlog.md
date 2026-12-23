@@ -61,7 +61,7 @@ Fokus *sprint* ketiga adalah alur utama perpustakaan: reservasi daring, konfirma
 - **Labels:** `priority: high`, `role: mahasiswa`, `sprint-3`
 - **Acceptance Criteria:**
   - [ ] Tombol reservasi hanya aktif jika `stok > 0`.
-  - [ ] Sistem mengecek akun berstatus `aktif`, bebas denda `belum_lunas`, dan pinjaman/reservasi aktif `< 3` eksemplar.
+  - [ ] Sistem mengecek akun berstatus `aktif`, bebas denda `belum_lunas`, dan jumlah pinjaman berstatus `dipinjam` masih `< 3` eksemplar. Reservasi yang belum dikonfirmasi tidak dihitung sebagai pinjaman aktif.
   - [ ] Sistem menahan stok (`-1`), menetapkan batas ambil **1 × 24 jam**, dan menerbitkan **Kode Reservasi Digital**.
   - [ ] Reservasi batal otomatis jika melewati batas 1 × 24 jam dan stok kembali tersedia (`+1`).
 
@@ -69,8 +69,9 @@ Fokus *sprint* ketiga adalah alur utama perpustakaan: reservasi daring, konfirma
 - **Labels:** `priority: high`, `role: petugas`, `sprint-3`
 - **Acceptance Criteria:**
   - [ ] Petugas bisa melihat daftar pengajuan reservasi masuk dan mencari berdasarkan Kode Reservasi atau NIM.
+  - [ ] Sebelum konfirmasi, petugas memeriksa ulang akun masih `aktif`, tidak memiliki denda `belum_lunas`, reservasi belum kedaluwarsa, dan pinjaman aktif masih `< 3` eksemplar.
   - [ ] Konfirmasi mengubah status menjadi `dipinjam`, mencatat `tanggal_pinjam`, dan menetapkan `tanggal_jatuh_tempo` (`+7` hari kalender).
-  - [ ] Tersedia formulir peminjaman langsung (tanpa reservasi daring) dengan pengecekan kuota dan status bebas denda.
+  - [ ] Tersedia formulir peminjaman langsung (tanpa reservasi daring) dengan pengecekan akun aktif, jumlah pinjaman aktif `< 3`, dan status bebas denda.
 
 ### Issue #8: `[US-08] Pengembalian Buku & Perhitungan Denda Otomatis (FR-08)`
 - **Labels:** `priority: high`, `role: petugas`, `sprint-3`
