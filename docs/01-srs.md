@@ -88,7 +88,7 @@ SIM-Perpus membagi akses pengguna menggunakan *Role-Based Access Control* (RBAC)
 
 | Peran | Cara Login | Hal yang Bisa Dilakukan |
 | --- | --- | --- |
-| **Anggota (Mahasiswa)** | NIM + Password | Mencari katalog dan melihat detail buku (bisa tanpa login), mengelola *bookmark*, mengajukan atau membatalkan reservasi, memantau pinjaman aktif dan riwayatnya, serta mengirim *chat* bantuan. |
+| **Anggota (Mahasiswa)** | NIM + Password | Mencari katalog dan melihat detail buku (bisa tanpa login), mengelola *bookmark*, mengajukan atau membatalkan reservasi, memantau pinjaman aktif dan riwayatnya, mengirim *chat* bantuan, serta membuka menu Profil Saya. |
 | **Petugas Perpustakaan** | Username + Password | Memverifikasi kode reservasi, mencatat peminjaman langsung, memproses pengembalian dan denda, mengelola data anggota (CRUD), mengelola data koleksi dan stok (CRUD), serta membalas *chat* mahasiswa. |
 | **Pengelola Perpustakaan** | Username + Password | Melihat dasbor ringkasan sirkulasi, menyaring laporan statistik bulanan (peminjaman, pengembalian, denda), lalu mengunduh atau mencetak laporannya. |
 
@@ -100,7 +100,7 @@ Kebutuhan fungsional menjelaskan fitur utama yang harus bisa dijalankan oleh sis
 
 | ID | Fitur | Penjelasan Kebutuhan |
 | --- | --- | --- |
-| **FR-01** | Autentikasi (Login) | Pengguna masuk ke sistem memakai NIM (mahasiswa) atau Username (petugas/pengelola) dengan kata sandi terenkripsi, lalu diarahkan ke halaman sesuai perannya (RBAC). |
+| **FR-01** | Autentikasi & Akses Profil | Pengguna masuk ke sistem memakai NIM (mahasiswa) atau Username (petugas/pengelola) dengan kata sandi terenkripsi, lalu diarahkan ke halaman sesuai perannya (RBAC). Mahasiswa juga dapat membuka informasi akunnya melalui menu Profil Saya. |
 | **FR-02** | Detail Informasi Buku | Menampilkan rincian koleksi secara lengkap: judul, penulis, penerbit, tahun terbit, nomor panggil, lokasi rak, dan jumlah stok yang benar-benar tersedia. |
 | **FR-03** | Pencarian Katalog Buku | Menyediakan pencarian koleksi berdasarkan kata kunci judul, penulis, atau kategori dengan status stok *real-time*. |
 | **FR-04** | Simpan Buku (*Bookmark*) | Memungkinkan mahasiswa menyimpan buku pilihan ke daftar *bookmark* pribadi, membukanya kembali, atau menghapusnya dari daftar. |
@@ -143,9 +143,9 @@ Untuk menentukan urutan pengerjaan tiap *sprint*, setiap kebutuhan fungsional di
 | **US-02** | FR-02 | Detail Buku | Info bibliografi, nomor panggil, lokasi rak, dan stok aktual | Ringkasan / abstrak singkat buku | Ulasan atau *rating* buku |
 | **US-03** | FR-03 | Pencarian Katalog | Pencarian judul/penulis/kategori + stok *real-time* | Filter jenis koleksi dan tahun terbit | Saran kata kunci otomatis (*autocomplete*) |
 | **US-04** | FR-04 | *Bookmark* | Tombol simpan dan halaman daftar *bookmark* pribadi | Pengelompokan atau catatan singkat | Ekspor daftar *bookmark* ke PDF |
-| **US-05** | FR-05 | Reservasi Daring | Cek kelayakan akun/denda/kuota, *hold* stok 24 jam, kode reservasi | Pembatalan reservasi mandiri oleh mahasiswa | Pengingat batas waktu pengambilan |
+| **US-05** | FR-05 | Reservasi Daring | Cek akun aktif, bebas denda, dan jumlah pinjaman aktif (reservasi belum dihitung), *hold* stok 24 jam, kode reservasi | Pembatalan reservasi mandiri oleh mahasiswa | Pengingat batas waktu pengambilan |
 | **US-06** | FR-06 | Status & Riwayat | Daftar pinjaman aktif, jatuh tempo, dan arsip riwayat | Penanda warna saat mendekati jatuh tempo | Unduh bukti bebas pustaka |
-| **US-07** | FR-07 | Konfirmasi Pinjam | Verifikasi kode reservasi dan catat pinjam langsung | Cetak struk peminjaman | *Scan barcode* KTM |
+| **US-07** | FR-07 | Konfirmasi Pinjam | Verifikasi kode reservasi, cek ulang kelayakan dan kuota pinjaman aktif, lalu catat pinjam langsung | Cetak struk peminjaman | *Scan barcode* KTM |
 | **US-08** | FR-08 | Pengembalian & Denda | Proses kembali via NIM/kode, hitung denda otomatis, stok `+1` | Rincian riwayat pembayaran denda | Daftar keterlambatan aktif di dasbor petugas |
 | **US-09** | FR-09 | Manajemen Anggota | CRUD anggota, ubah status aktif/nonaktif, validasi NIM unik | Cari dan filter berdasarkan prodi | Reset kata sandi oleh petugas |
 | **US-10** | FR-10 | Manajemen Koleksi | CRUD buku, lokasi rak, nomor eksemplar, dan stok | Filter berdasarkan rak atau kategori | Impor data buku massal via CSV |
