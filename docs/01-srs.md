@@ -38,7 +38,7 @@ Agar ruang lingkup proyek tetap terarah selama satu semester, kami menetapkan ba
 | Aspek | Ketentuan |
 | --- | --- |
 | Jenis koleksi | Buku Fisik, Jurnal Cetak, dan Referensi Skripsi (memiliki *call number*, lokasi rak, dan nomor eksemplar unik) |
-| Kuota peminjaman | Maksimal **3 eksemplar** per anggota |
+| Kuota peminjaman | Maksimal **3 pinjaman aktif** per anggota. Reservasi yang belum dikonfirmasi petugas tidak dihitung sebagai pinjaman aktif. |
 | Lama peminjaman | **7 hari kalender** |
 | Denda keterlambatan | **Rp1.000** per hari per eksemplar |
 | Batas ambil reservasi | **1 × 24 jam** (batal otomatis dan stok kembali tersedia jika terlewat) |
