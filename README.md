@@ -27,7 +27,8 @@ SIM-Perpus memisahkan hak akses pengguna menggunakan **Role-Based Access Control
 - **Katalog Publik & Detail Koleksi:** Mencari buku fisik, jurnal cetak, dan referensi skripsi beserta stok *real-time*, nomor panggil, dan lokasi rak (dapat diakses tanpa login).
 - **Bookmark Pribadi:** Menyimpan dan mengelola daftar koleksi pilihan.
 - **Reservasi Daring:** Memesan koleksi yang tersedia untuk mendapatkan **Kode Reservasi Digital** (*hold* stok 1 × 24 jam).
-- **Status & Riwayat Pinjaman:** Memantau pinjaman aktif, tanggal jatuh tempo, estimasi denda, dan riwayat selesai.
+- **Peminjaman & Riwayat:** Memantau reservasi, pinjaman aktif, tanggal jatuh tempo, estimasi denda, dan riwayat selesai.
+- **Profil Saya:** Mengakses informasi profil akun mahasiswa melalui menu Profil Saya.
 - **Chat Bantuan:** Mengirim pertanyaan langsung ke petugas perpustakaan.
 
 Navigasi mahasiswa: Dashboard, Katalog Buku, Bookmark Saya, Reservasi Saya, Peminjaman & Riwayat, Chat Bantuan, Profil Saya, dan Keluar.
@@ -50,7 +51,7 @@ Navigasi pengelola: Dashboard dan Laporan Statistik.
 | Aturan | Ketentuan |
 | --- | --- |
 | Jenis koleksi | Buku Fisik, Jurnal Cetak, Referensi Skripsi |
-| Kuota peminjaman | Maksimal **3 eksemplar** per anggota |
+| Kuota peminjaman | Maksimal **3 pinjaman aktif** per anggota. Reservasi yang belum dikonfirmasi petugas tidak dihitung sebagai pinjaman aktif. |
 | Masa peminjaman | **7 hari kalender** |
 | Denda keterlambatan | **Rp1.000** / hari / eksemplar |
 | Batas ambil reservasi | **1 × 24 jam** sejak reservasi dibuat |
