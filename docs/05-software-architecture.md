@@ -12,7 +12,7 @@ Dokumen ini menjelaskan rancangan arsitektur **SIM-Perpus** sebelum masuk ke tah
 - [x] **2. Diagram arsitektur**
 - [x] **3. Komponen utama**
 - [x] **4. Rancangan *deployment***
-- [ ] **5. ERD atau model data yang sesuai**
+- [x] **5. ERD atau model data yang sesuai**
 - [x] **6. Tiga pertimbangan kualitas**
 - [x] **7. Alasan keputusan desain**
 
@@ -145,7 +145,7 @@ flowchart LR
 
 ## 5. ERD atau Model Data yang Sesuai
 
-*(Belum diisi — akan dilengkapi pada tahap perancangan ERD.)*
+Model data SIM-Perpus dirancang pada [`docs/03-database-erd.md`](03-database-erd.md), terdiri dari 7 tabel utama: `anggota`, `staff_users`, `koleksi_buku`, `transaksi_peminjaman`, `bookmark`, `denda`, dan `pesan_chat`. Tabel `transaksi_peminjaman` menjadi pusat relasi antara anggota, koleksi, dan petugas yang memverifikasi, sedangkan setiap transaksi dapat menghasilkan paling banyak satu catatan `denda`.
 
 ---
 

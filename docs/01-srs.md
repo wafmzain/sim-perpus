@@ -100,18 +100,18 @@ Kebutuhan fungsional menjelaskan fitur utama yang harus bisa dijalankan oleh sis
 
 | ID | Fitur | Penjelasan Kebutuhan |
 | --- | --- | --- |
-| **FR-01** | Autentikasi & Akses Profil | Pengguna masuk ke sistem memakai NIM (mahasiswa) atau Username (petugas/pengelola) dengan kata sandi terenkripsi, lalu diarahkan ke halaman sesuai perannya (RBAC). Mahasiswa juga dapat membuka informasi akunnya melalui menu Profil Saya. |
+| **FR-01** | Autentikasi & Akses Profil | Pengguna masuk ke sistem memakai NIM (mahasiswa) atau Username (petugas/pengelola) dengan kata sandi terenkripsi, lalu diarahkan ke halaman sesuai perannya (RBAC). Sistem menolak login dengan kredensial salah atau akun berstatus nonaktif, dan pengguna dapat keluar (logout) dari sistem. Mahasiswa juga dapat membuka informasi akunnya melalui menu Profil Saya. |
 | **FR-02** | Detail Informasi Buku | Menampilkan rincian koleksi secara lengkap: judul, penulis, penerbit, tahun terbit, nomor panggil, lokasi rak, dan jumlah stok yang benar-benar tersedia. |
 | **FR-03** | Pencarian Katalog Buku | Menyediakan pencarian koleksi berdasarkan kata kunci judul, penulis, atau kategori dengan status stok *real-time*. |
-| **FR-04** | Simpan Buku (*Bookmark*) | Memungkinkan mahasiswa menyimpan buku pilihan ke daftar *bookmark* pribadi, membukanya kembali, atau menghapusnya dari daftar. |
-| **FR-05** | Reservasi Peminjaman Daring | Mahasiswa bisa memesan buku secara daring jika stok tersedia (`stok > 0`). Sistem menahan stok sementara selama 1 × 24 jam dan menerbitkan Kode Reservasi Digital. |
+| **FR-04** | Simpan Buku (*Bookmark*) | Memungkinkan mahasiswa yang sudah login menyimpan buku pilihan ke daftar *bookmark* pribadi, membukanya kembali, atau menghapusnya dari daftar. Satu buku tidak dapat tersimpan ganda di daftar *bookmark* mahasiswa yang sama. |
+| **FR-05** | Reservasi Peminjaman Daring | Mahasiswa bisa memesan buku secara daring jika akunnya aktif, tidak memiliki denda berstatus belum lunas, jumlah pinjaman aktifnya masih di bawah 3 eksemplar (reservasi yang belum dikonfirmasi petugas tidak dihitung sebagai pinjaman aktif), dan stok tersedia (`stok > 0`). Jika syarat tidak terpenuhi, sistem menolak pengajuan dan menampilkan alasannya. Jika berhasil, sistem menahan stok sementara selama 1 × 24 jam dan menerbitkan Kode Reservasi Digital. Reservasi yang melewati batas 1 × 24 jam dibatalkan otomatis dan stoknya kembali tersedia. |
 | **FR-06** | Riwayat & Status Peminjaman | Menampilkan daftar buku yang sedang dipinjam, tanggal jatuh tempo, estimasi denda jika terlambat, serta arsip riwayat pinjaman yang sudah selesai. |
-| **FR-07** | Konfirmasi Peminjaman | Petugas memverifikasi kode reservasi mahasiswa (atau mencatat pinjam langsung di meja layanan) lalu mengubah status transaksi menjadi `Dipinjam`. |
+| **FR-07** | Konfirmasi Peminjaman | Petugas dapat melihat daftar pengajuan reservasi masuk dan mencari transaksi berdasarkan Kode Reservasi Digital atau NIM. Sebelum mengonfirmasi, petugas memeriksa ulang akun mahasiswa masih aktif, tidak memiliki denda belum lunas, reservasi belum kedaluwarsa, dan pinjaman aktif masih di bawah 3 eksemplar. Konfirmasi mengubah status transaksi menjadi `Dipinjam` dengan tanggal jatuh tempo 7 hari kalender. Petugas juga dapat mencatat pinjam langsung di meja layanan dengan pemeriksaan kelayakan yang sama. |
 | **FR-08** | Pengembalian & Hitung Denda | Petugas memproses pengembalian lewat NIM atau kode buku. Sistem menghitung denda otomatis (`hari_telat × Rp1.000`), mengubah status menjadi `Selesai`, dan mengembalikan stok (`+1`). |
-| **FR-09** | Manajemen Data Anggota | Petugas bisa menambah, mengubah, dan menonaktifkan data anggota (Nama, NIM, Prodi, No. HP) dengan pengecekan agar NIM tidak duplikat. |
+| **FR-09** | Manajemen Data Anggota | Petugas bisa menambah, mengubah, dan menonaktifkan data anggota (Nama, NIM, Prodi, No. HP, dan password awal saat penambahan) dengan pengecekan agar NIM tidak duplikat. |
 | **FR-10** | Manajemen Data Koleksi | Petugas bisa menambah, mengubah info/stok, dan menghapus data buku. Penghapusan otomatis ditolak jika buku masih berstatus dipinjam. |
 | **FR-11** | Pelaporan Statistik Bulanan | Menyajikan rekap jumlah peminjaman, pengembalian, dan total denda berdasarkan filter bulan dan tahun, lengkap dengan opsi unduh atau cetak. |
-| **FR-12** | Layanan Pesan Bantuan (*Chat*) | Menyediakan ruang *chat* teks dua arah antara mahasiswa dan petugas yang tersimpan berurutan sesuai waktu kirim. |
+| **FR-12** | Layanan Pesan Bantuan (*Chat*) | Menyediakan ruang *chat* teks dua arah antara mahasiswa dan petugas yang tersimpan berurutan sesuai waktu kirim. Petugas dapat melihat daftar pesan masuk dan membalasnya, dan sistem menolak pengiriman pesan kosong. |
 
 ---
 
@@ -160,7 +160,7 @@ Tabel di bawah ini memetakan hubungan dari setiap kebutuhan fungsional (`FR`) ke
 
 | ID FR | ID US | Nama Kebutuhan | Use Case | Model Proses & Aktivitas | Test Case |
 | --- | --- | --- | --- | --- | --- |
-| FR-01 | US-01 | Autentikasi & Manajemen Sesi | UC-01 | DFD Lv.0 (1.0); Activity UC-04 | TC-01, TC-02 |
+| FR-01 | US-01 | Autentikasi & Manajemen Sesi | UC-01 | DFD Lv.0 (1.0) | TC-01, TC-02 |
 | FR-02 | US-02 | Detail Informasi & Lokasi Rak | UC-02 | DFD Lv.0 (2.0) | TC-03 |
 | FR-03 | US-03 | Pencarian Katalog & Stok Real-Time | UC-02 | DFD Lv.0 (2.0) | TC-04 |
 | FR-04 | US-04 | Simpan Buku (*Bookmark*) | UC-03 | DFD Lv.0 (2.0) | TC-05 |

@@ -189,7 +189,7 @@ sequenceDiagram
     API->>Svc: buatReservasi(nim, id_buku)
     Svc->>DB: Cek status_anggota & denda belum_lunas
     DB-->>Svc: status_anggota = 'aktif', denda_aktif = 0
-    Svc->>DB: Hitung transaksi aktif ('reservasi', 'dipinjam')
+    Svc->>DB: Hitung pinjaman aktif ('dipinjam'; reservasi belum dikonfirmasi tidak dihitung)
     DB-->>Svc: jumlah_aktif = 1 (maks. 3)
     Svc->>DB: Cek stok koleksi_buku (id_buku)
     DB-->>Svc: stok = 2
@@ -337,8 +337,9 @@ FUNCTION buatReservasi(nim, id_buku):
         RETURN ERROR "Masih terdapat denda berstatus belum_lunas."
     END IF
 
-    // 2. Cek kuota maksimal 3 eksemplar (reservasi + dipinjam)
-    jumlah_aktif ← countTransaksi(nim, status IN ["reservasi", "dipinjam"])
+    // 2. Cek kuota maksimal 3 pinjaman aktif (hanya status "dipinjam";
+    //    reservasi yang belum dikonfirmasi petugas tidak dihitung)
+    jumlah_aktif ← countTransaksi(nim, status = "dipinjam")
     IF jumlah_aktif >= 3 THEN
         RETURN ERROR "Kuota maksimal 3 eksemplar aktif telah tercapai."
     END IF
