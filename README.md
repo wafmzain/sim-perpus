@@ -24,11 +24,11 @@ Berdasarkan hasil wawancara, kuesioner, dan observasi langsung di Perpustakaan U
 SIM-Perpus memisahkan hak akses pengguna menggunakan **Role-Based Access Control (RBAC)** ke dalam tiga peran:
 
 ### Mahasiswa (Anggota)
-- **Katalog Publik & Detail Koleksi:** Mencari buku fisik, jurnal cetak, dan referensi skripsi beserta stok *real-time*, nomor panggil, dan lokasi rak (dapat diakses tanpa login).
+- **Katalog Publik & Detail Koleksi:** Mencari buku fisik, jurnal cetak, dan referensi skripsi beserta *cover*, stok *real-time*, nomor panggil, dan lokasi rak (dapat diakses tanpa login). Jurnal cetak dan referensi skripsi berlabel **Referensi — baca di tempat** dan tidak dapat direservasi/dipinjam pulang.
 - **Bookmark Pribadi:** Menyimpan dan mengelola daftar koleksi pilihan.
-- **Reservasi Daring:** Memesan koleksi yang tersedia untuk mendapatkan **Kode Reservasi Digital** (*hold* stok 1 × 24 jam).
+- **Reservasi Daring:** Memesan buku fisik yang tersedia untuk mendapatkan **Kode Reservasi Digital** (*hold* stok 1 × 24 jam), maksimal 3 reservasi aktif dan 1 reservasi aktif per judul.
 - **Peminjaman & Riwayat:** Memantau reservasi, pinjaman aktif, tanggal jatuh tempo, estimasi denda, dan riwayat selesai.
-- **Profil Saya:** Mengakses informasi profil akun mahasiswa melalui menu Profil Saya.
+- **Profil Saya:** Melihat informasi akun (nama, NIM, prodi, no. HP, status) secara hanya-lihat; perubahan data melalui petugas. Akun anggota dibuat petugas, bukan pendaftaran mandiri.
 - **Chat Bantuan:** Mengirim pertanyaan langsung ke petugas perpustakaan.
 
 Navigasi mahasiswa: Dashboard, Katalog Buku, Bookmark Saya, Reservasi Saya, Peminjaman & Riwayat, Chat Bantuan, Profil Saya, dan Keluar.
@@ -50,14 +50,15 @@ Navigasi pengelola: Dashboard dan Laporan Statistik.
 
 | Aturan | Ketentuan |
 | --- | --- |
-| Jenis koleksi | Buku Fisik, Jurnal Cetak, Referensi Skripsi |
-| Kuota peminjaman | Maksimal **3 pinjaman aktif** per anggota. Reservasi yang belum dikonfirmasi petugas tidak dihitung sebagai pinjaman aktif. |
-| Masa peminjaman | **7 hari kalender** |
-| Denda keterlambatan | **Rp1.000** / hari / eksemplar |
+| Jenis koleksi | Buku Fisik dapat direservasi/dipinjam pulang; Jurnal Cetak dan Referensi Skripsi hanya baca di tempat (label **Referensi**) |
+| Kuota peminjaman | Maksimal **3 pinjaman aktif** per anggota. Reservasi yang belum dikonfirmasi petugas tidak dihitung sebagai pinjaman aktif dan kuota dicek ulang saat konfirmasi. |
+| Batas reservasi aktif | Maksimal **3 reservasi aktif** per anggota dan **1 reservasi aktif per judul** |
+| Masa peminjaman | **7 hari kalender**, tanpa perpanjangan |
+| Denda keterlambatan | **Rp1.000** / hari / eksemplar sejak melewati jatuh tempo; dibayar langsung ke petugas yang menandai lunas, dan denda belum lunas memblokir reservasi/peminjaman baru |
 | Batas ambil reservasi | **1 × 24 jam** sejak reservasi dibuat |
 
 > [!IMPORTANT]
-> Jika buku yang direservasi tidak diambil dalam **1 × 24 jam**, sistem membatalkan reservasi secara otomatis dan mengembalikan stok ke katalog. Pengambilan fisik, pengembalian buku, dan pelunasan denda tetap dilakukan di meja layanan (tanpa *payment gateway* maupun pengiriman fisik).
+> Jika buku yang direservasi tidak diambil dalam **1 × 24 jam**, reservasi berstatus `kedaluwarsa` secara otomatis dan stok kembali ke katalog. Pengambilan fisik, pengembalian buku, dan pelunasan denda tetap dilakukan di meja layanan (tanpa *payment gateway*, pengiriman fisik, pendaftaran anggota mandiri, maupun notifikasi *push*/email). SIM-Perpus berdiri sendiri dari SLiMS pada semester ini; data awal anggota dan koleksi dimasukkan/diimpor petugas dari data SLiMS sebelum *go-live*.
 
 ## Arsitektur
 
@@ -95,8 +96,9 @@ Seluruh artefak analisis, perancangan, dan rencana pengujian tersimpan di folder
 | [Spesifikasi Kebutuhan (SRS)](docs/01-srs.md) | Kebutuhan fungsional (`FR-01`–`FR-12`), nonfungsional (`NF-01`–`NF-05`), *user story*, dan RTM |
 | [Analisis Sistem](docs/02-system-analysis.md) | *Use case diagram*, *activity diagram*, diagram konteks, dan DFD |
 | [Perancangan Basis Data](docs/03-database-erd.md) | *Entity Relationship Diagram* (ERD) dan kamus data |
-| [Rencana Pengujian](docs/04-test-plan-and-report.md) | Skenario uji fungsional (`TC-01`–`TC-15`) dan verifikasi nonfungsional |
+| [Rencana Pengujian](docs/04-test-plan-and-report.md) | Skenario uji fungsional (`TC-01`–`TC-25`) dan verifikasi nonfungsional |
 | [Arsitektur Perangkat Lunak](docs/05-software-architecture.md) | Gaya arsitektur, 7 komponen utama, rancangan *deployment*, dan keputusan desain |
+| [Desain Rinci](docs/06-detailed-design.md) | *Class diagram*, *sequence diagram*, kontrak API, desain UI, dan pseudocode proses inti |
 | [Backlog Issues](docs/github-issues-backlog.md) | Rincian *user story* dan *acceptance criteria* per *sprint* (`US-01`–`US-12`) |
 | [Log Progress](docs/progress-log.md) | Catatan perkembangan mingguan proyek |
 
@@ -110,7 +112,7 @@ Seluruh artefak analisis, perancangan, dan rencana pengujian tersimpan di folder
 | **M1 — Desain, DB & Auth** | Arsitektur, ERD, Prototype UI/UX, Setup Repo, `US-01` (Auth & RBAC) | `██████░░░░` 60% | Berjalan |
 | **M2 — Master Data & Katalog** | `US-09`, `US-10`, `US-02`, `US-03`, `US-04` | `░░░░░░░░░░` 0% | Belum Dimulai |
 | **M3 — Sirkulasi Inti** | `US-05`, `US-07`, `US-08`, `US-06` | `░░░░░░░░░░` 0% | Belum Dimulai |
-| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-15`, Deploy Production | `░░░░░░░░░░` 0% | Belum Dimulai |
+| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-25`, Deploy Production | `░░░░░░░░░░` 0% | Belum Dimulai |
 
 ## Struktur Repositori
 

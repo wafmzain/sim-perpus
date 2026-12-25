@@ -43,6 +43,7 @@ erDiagram
         year tahun_terbit
         varchar(30) lokasi_rak
         int stok
+        varchar(255) cover_url "nullable, path/URL cover"
         datetime created_at
         datetime updated_at
     }
@@ -58,7 +59,8 @@ erDiagram
         date tanggal_pinjam
         date tanggal_jatuh_tempo
         date tanggal_kembali
-        enum status_transaksi "reservasi, dipinjam, selesai, dibatalkan"
+        datetime tanggal_batal "nullable, untuk kedaluwarsa/dibatalkan"
+        enum status_transaksi "reservasi, dipinjam, selesai, kedaluwarsa, dibatalkan"
         datetime created_at
         datetime updated_at
     }
@@ -114,7 +116,7 @@ Menyimpan data akun mahasiswa yang terdaftar sebagai anggota perpustakaan. `nim`
 | --- | --- | --- | --- |
 | `nim` | `VARCHAR(15)` | PK | Nomor Induk Mahasiswa (ID Anggota & Username Login) |
 | `nama_lengkap` | `VARCHAR(100)` | — | Nama lengkap mahasiswa |
-| `password_hash` | `VARCHAR(255)` | — | Kata sandi terenkripsi (*bcrypt* / *argon2*) |
+| `password_hash` | `VARCHAR(255)` | — | Kata sandi dalam bentuk *hash* (mis. bcrypt) |
 | `prodi` | `VARCHAR(50)` | — | Program studi mahasiswa |
 | `no_hp` | `VARCHAR(15)` | — | Nomor HP / WhatsApp aktif |
 | `status_anggota` | `ENUM('aktif','non_aktif')` | — | Status keaktifan akun |
@@ -123,7 +125,7 @@ Menyimpan data akun mahasiswa yang terdaftar sebagai anggota perpustakaan. `nim`
 
 ### 2.2 Tabel `staff_users`
 
-Menyimpan akun staf internal perpustakaan. Pemisahan hak akses antara **Petugas** dan **Pengelola** diatur melalui kolom `role`.
+Menyimpan akun staf internal perpustakaan. Pemisahan hak akses antara **Petugas** dan **Pengelola** diatur melalui kolom `role`. Akun staf dibuat dan dinonaktifkan oleh pengelola, bukan melalui registrasi mandiri.
 
 | Kolom | Tipe Data | Kunci | Deskripsi |
 | --- | --- | --- | --- |
@@ -137,7 +139,7 @@ Menyimpan akun staf internal perpustakaan. Pemisahan hak akses antara **Petugas*
 
 ### 2.3 Tabel `koleksi_buku`
 
-Menyimpan seluruh data katalog koleksi perpustakaan beserta lokasi rak dan jumlah stok yang tersedia secara *real-time*.
+Menyimpan seluruh data katalog koleksi perpustakaan beserta lokasi rak, *cover*, dan jumlah stok yang tersedia secara *real-time*. Hanya `jenis_koleksi = 'buku_fisik'` yang dapat direservasi/dipinjam pulang; `jurnal_cetak` dan `referensi_skripsi` hanya dibaca di tempat dan diberi label **Referensi** di katalog.
 
 | Kolom | Tipe Data | Kunci | Deskripsi |
 | --- | --- | --- | --- |
@@ -146,20 +148,21 @@ Menyimpan seluruh data katalog koleksi perpustakaan beserta lokasi rak dan jumla
 | `nomor_panggil` | `VARCHAR(30)` | — | Nomor panggil (*call number*) |
 | `judul` | `VARCHAR(150)` | — | Judul lengkap koleksi |
 | `kategori` | `VARCHAR(50)` | — | Kategori / subjek koleksi (mis. Informatika, Manajemen) |
-| `jenis_koleksi` | `ENUM('buku_fisik','jurnal_cetak','referensi_skripsi')` | — | Jenis koleksi perpustakaan |
+| `jenis_koleksi` | `ENUM('buku_fisik','jurnal_cetak','referensi_skripsi')` | — | Jenis koleksi; hanya `buku_fisik` yang boleh direservasi/dipinjam pulang, dua jenis lain hanya baca di tempat (label **Referensi**) |
 | `penulis` | `VARCHAR(100)` | — | Nama penulis / pengarang |
 | `penerbit` | `VARCHAR(100)` | — | Nama penerbit |
 | `tahun_terbit` | `YEAR` | — | Tahun terbit (4 digit) |
 | `lokasi_rak` | `VARCHAR(30)` | — | Kode lokasi rak fisik |
-| `stok` | `INT` | — | Jumlah eksemplar tersedia (`>= 0`) |
+| `stok` | `INT` | — | Jumlah eksemplar yang **tersedia** untuk direservasi/dipinjam saat ini (`>= 0`); berkurang saat reservasi/pinjam langsung dan bertambah saat pengembalian atau reservasi kedaluwarsa/dibatalkan |
+| `cover_url` | `VARCHAR(255)` | — | *Path*/URL *cover* buku (*nullable*); petugas dapat mengunggah/menggantinya, dan katalog/detail/*bookmark* menampilkan *placeholder* bila kosong |
 | `created_at` | `DATETIME` | — | Waktu penambahan data koleksi |
 | `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir data koleksi |
 
-> **Catatan:** Pada rancangan ini, `no_eksemplar` digunakan sebagai kode inventaris unik per entri judul koleksi (sementara jumlah eksemplar fisiknya dilacak lewat kolom `stok`), sehingga petugas bisa memakainya untuk pencarian cepat saat sirkulasi.
+> **Catatan:** Pada rancangan ini, `no_eksemplar` digunakan sebagai kode inventaris unik per entri judul koleksi untuk pencarian cepat saat sirkulasi, sedangkan jumlah kopi yang tersedia dilacak lewat kolom `stok`. Jadi `stok` adalah jumlah eksemplar tersedia, bukan jumlah total kepemilikan, dan `no_eksemplar` bukan nomor per kopi fisik.
 
 ### 2.4 Tabel `transaksi_peminjaman`
 
-Mencatat seluruh siklus peminjaman — mulai dari pengajuan reservasi daring, konfirmasi pinjam oleh petugas, sampai pengembalian selesai atau batal otomatis setelah 1 × 24 jam.
+Mencatat seluruh siklus peminjaman — mulai dari pengajuan reservasi daring, konfirmasi pinjam oleh petugas, sampai pengembalian selesai, kedaluwarsa otomatis setelah 1 × 24 jam, atau dibatalkan sebelum kedaluwarsa.
 
 | Kolom | Tipe Data | Kunci | Deskripsi |
 | --- | --- | --- | --- |
@@ -173,7 +176,8 @@ Mencatat seluruh siklus peminjaman — mulai dari pengajuan reservasi daring, ko
 | `tanggal_pinjam` | `DATE` | — | Tanggal resmi buku dikonfirmasi dan diambil |
 | `tanggal_jatuh_tempo` | `DATE` | — | Batas wajib kembali (**7 hari kalender** dari `tanggal_pinjam`) |
 | `tanggal_kembali` | `DATE` | — | Tanggal aktual buku dikembalikan |
-| `status_transaksi` | `ENUM('reservasi','dipinjam','selesai','dibatalkan')` | — | Status siklus transaksi |
+| `tanggal_batal` | `DATETIME` | — | Waktu reservasi berakhir sebelum dipinjam (*nullable*); terisi untuk status `kedaluwarsa` maupun `dibatalkan`, dipakai laporan bulanan |
+| `status_transaksi` | `ENUM('reservasi','dipinjam','selesai','kedaluwarsa','dibatalkan')` | — | Status siklus transaksi: `reservasi` aktif, `dipinjam`, `selesai` dikembalikan, `kedaluwarsa` melewati batas ambil 1 × 24 jam, `dibatalkan` dibatalkan sebelum kedaluwarsa |
 | `created_at` | `DATETIME` | — | Waktu pencatatan transaksi |
 | `updated_at` | `DATETIME` | — | Waktu pembaruan terakhir status transaksi |
 
@@ -190,7 +194,7 @@ Menyimpan daftar buku pilihan yang ditandai mahasiswa. Pasangan `(nim, id_buku)`
 
 ### 2.6 Tabel `denda`
 
-Mencatat denda keterlambatan pengembalian buku. Relasinya `1-to-1` terhadap `transaksi_peminjaman` sehingga satu transaksi terlambat hanya memiliki satu catatan denda.
+Mencatat denda keterlambatan pengembalian buku. Relasinya `1-to-1` terhadap `transaksi_peminjaman` sehingga satu transaksi terlambat hanya memiliki satu catatan denda. Selama buku belum kembali, estimasi denda berjalan dihitung dari `tanggal_jatuh_tempo` tanpa membuat baris `denda`; baris denda dibuat dengan nilai final saat pengembalian. Denda dibayar langsung ke petugas yang menandai `status_denda = 'lunas'`; selama `belum_lunas`, mahasiswa terkait tidak dapat membuat reservasi atau peminjaman baru.
 
 | Kolom | Tipe Data | Kunci | Deskripsi |
 | --- | --- | --- | --- |
@@ -199,12 +203,12 @@ Mencatat denda keterlambatan pengembalian buku. Relasinya `1-to-1` terhadap `tra
 | `jumlah_hari_telat` | `INT` | — | Selisih hari melewati `tanggal_jatuh_tempo` |
 | `nominal_denda` | `INT` | — | Total denda otomatis (`jumlah_hari_telat × Rp1.000`) |
 | `status_denda` | `ENUM('belum_lunas','lunas')` | — | Status pelunasan denda |
-| `tanggal_bayar` | `DATE` | — | Tanggal verifikasi pembayaran di meja layanan |
+| `tanggal_bayar` | `DATE` | — | Tanggal petugas memverifikasi pembayaran di meja layanan (*nullable* selama belum lunas); menjadi acuan metrik **denda lunas** laporan bulanan, sedangkan `created_at` menjadi acuan **denda terbit** |
 | `created_at` | `DATETIME` | — | Waktu pencatatan denda |
 
 ### 2.7 Tabel `pesan_chat`
 
-Menyimpan riwayat percakapan bantuan antara mahasiswa dan petugas secara kronologis berdasarkan `waktu_kirim`.
+Menyimpan riwayat percakapan bantuan teks (tanpa lampiran) antara mahasiswa dan petugas secara kronologis berdasarkan `waktu_kirim`. Pesan kosong ditolak aplikasi; pesan di luar jam layanan perpustakaan dibalas saat layanan dibuka kembali.
 
 | Kolom | Tipe Data | Kunci | Deskripsi |
 | --- | --- | --- | --- |
@@ -215,5 +219,17 @@ Menyimpan riwayat percakapan bantuan antara mahasiswa dan petugas secara kronolo
 | `isi_pesan` | `TEXT` | — | Isi pesan teks |
 | `waktu_kirim` | `DATETIME` | — | Tanggal dan jam pesan dikirim |
 | `status_baca` | `ENUM('terkirim','dibaca')` | — | Status keterbacaan pesan |
+
+---
+
+## 3. Aturan Integritas & Definisi Data
+
+- Basis data yang dipakai adalah **MySQL/MariaDB**.
+- Satu mahasiswa maksimal memiliki **3 reservasi aktif** (`status_transaksi = 'reservasi'`) dan maksimal **1 reservasi aktif untuk `id_buku` yang sama**; karena aturan ini bergantung pada status, penegakannya dilakukan di lapisan aplikasi dalam transaksi yang sama dengan penahanan stok.
+- Reservasi aktif tidak dihitung ke kuota 3 pinjaman aktif; kuota dihitung dari transaksi berstatus `dipinjam` dan dicek ulang saat konfirmasi.
+- Transaksi reservasi/peminjaman hanya boleh dibuat untuk koleksi `jenis_koleksi = 'buku_fisik'`.
+- Penghapusan baris `koleksi_buku` ditolak selama masih ada transaksi terkait berstatus `reservasi` atau `dipinjam`.
+- Definisi metrik laporan bulanan mengikuti `FR-11` pada SRS: peminjaman menurut `tanggal_pinjam`, pengembalian menurut `tanggal_kembali`, reservasi dibuat menurut `tanggal_reservasi`, reservasi kedaluwarsa/dibatalkan menurut `tanggal_batal` dan statusnya, denda terbit menurut `denda.created_at`, serta denda lunas menurut `denda.tanggal_bayar`.
+- Data awal `anggota` dan `koleksi_buku` dimasukkan/diimpor petugas dari data SLiMS sebelum *go-live*; tidak ada sinkronisasi *real-time* dengan SLiMS pada semester ini.
 
 > Skema SQL (DDL) dari rancangan ini akan disimpan di folder [`database/`](../database/) pada tahap implementasi.

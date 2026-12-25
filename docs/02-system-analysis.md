@@ -10,6 +10,8 @@ Diagram ini memetakan siapa saja pengguna sistem dan fitur apa yang bisa mereka 
 
 Semua fitur transaksi dan pengelolaan data (`UC-03`–`UC-11`) terhubung dengan relasi `<<include>>` ke `UC-01 (Autentikasi)` karena mewajibkan login. Khusus `UC-02 (Pencarian Katalog & Detail Buku)` dibiarkan terbuka tanpa login agar mahasiswa bisa mengecek stok dan lokasi rak secara langsung.
 
+Catatan penyelarasan dengan SRS: dasbor tiap peran adalah halaman ringkasan dari *use case* yang sudah ada, bukan *use case* tersendiri. Menu Reservasi Saya adalah bagian dari `UC-05`, menu Denda petugas adalah bagian dari `UC-08`, dan Profil Saya yang hanya-lihat adalah bagian dari `UC-01`. Pendaftaran anggota mandiri dan notifikasi *push*/email berada di luar ruang lingkup; akun anggota dibuat petugas, sedangkan akun petugas/pengelola dibuat dan dinonaktifkan oleh pengelola sebagai fungsi administratif terkait `UC-01`.
+
 ```mermaid
 flowchart LR
     MHS["Anggota Perpustakaan (Mahasiswa)"]
@@ -67,7 +69,7 @@ flowchart LR
 
 ### 2.1 `UC-04`: Reservasi Peminjaman Buku Daring
 
-Alur dimulai dari mahasiswa login menggunakan NIM, memilih buku di katalog, lalu menekan tombol reservasi. Sistem akan memeriksa tiga syarat utama — akun aktif, tidak punya tunggakan denda, dan kuota pinjaman masih di bawah 3 buku — kemudian memastikan stok masih tersedia (`stok > 0`) sebelum menahan stok (`-1`) selama 1 × 24 jam dan menerbitkan Kode Reservasi Digital.
+Alur dimulai dari mahasiswa login menggunakan NIM, memilih buku di katalog, lalu menekan tombol reservasi. Tombol reservasi hanya aktif untuk buku fisik; jurnal cetak dan referensi skripsi berlabel **Referensi — baca di tempat**. Sistem akan memeriksa syarat utama — akun aktif, tidak punya tunggakan denda, kuota pinjaman aktif masih di bawah 3, reservasi aktif masih di bawah 3, dan belum ada reservasi aktif untuk judul yang sama — kemudian memastikan stok masih tersedia (`stok > 0`) sebelum menahan stok (`-1`) selama 1 × 24 jam dan menerbitkan Kode Reservasi Digital.
 
 ```mermaid
 flowchart TD
@@ -78,7 +80,7 @@ flowchart TD
         A3["Memilih Menu Katalog / Reservasi"]
         A4["Pilih Buku & Cek Stok Real-Time"]
         A5["Menekan Tombol Reservasi"]
-        A6["Melihat Pesan Akun Non-Aktif / Denda / Kuota Penuh"]
+        A6["Melihat Pesan Penolakan (Akun Non-Aktif / Denda / Kuota / Duplikat / Referensi)"]
         A7["Melihat Pesan Stok Habis"]
         A8["Melihat Kode Reservasi Digital (Hold 1x24 Jam)"]
         E((("Selesai")))
@@ -88,7 +90,7 @@ flowchart TD
         S1["Validasi Kredensial & Status Akun"]
         D1{"Login Valid?"}
         S2["Menampilkan Halaman Utama"]
-        S3["Validasi Status Aktif, Bebas Denda & Kuota < 3"]
+        S3["Validasi Buku Fisik, Status Aktif, Bebas Denda, Pinjaman < 3, Reservasi Aktif < 3 & Tidak Duplikat"]
         D2{"Akun Layak Pinjam?"}
         S4["Cek Ketersediaan Stok Aktual"]
         D3{"Stok > 0?"}
@@ -107,7 +109,7 @@ flowchart TD
 
 ### 2.2 `UC-08`: Pengembalian Buku & Perhitungan Denda
 
-Saat mahasiswa mengembalikan buku di meja layanan, petugas mencari transaksi pinjaman aktif lewat NIM atau nomor eksemplar. Sistem otomatis membandingkan tanggal kembali dengan tanggal jatuh tempo: jika terlambat, denda dihitung otomatis (`hari_telat × Rp1.000`) untuk diverifikasi pembayarannya oleh petugas sebelum transaksi diselesaikan dan stok dikembalikan (`+1`).
+Saat mahasiswa mengembalikan buku di meja layanan, petugas mencari transaksi pinjaman aktif lewat NIM atau nomor eksemplar. Sistem otomatis membandingkan tanggal kembali dengan tanggal jatuh tempo: jika terlambat, denda final dihitung otomatis (`hari_telat × Rp1.000` per eksemplar). Transaksi tetap diselesaikan dan stok dikembalikan (`+1`) walaupun denda belum dibayar; denda dibayar langsung ke petugas yang menandai statusnya lunas, dan selama belum lunas mahasiswa tidak dapat membuat reservasi atau peminjaman baru. Tidak ada perpanjangan pinjaman.
 
 ```mermaid
 flowchart TD
@@ -116,7 +118,7 @@ flowchart TD
         P1["Buka Menu Pengembalian Buku"]
         P2["Input NIM Peminjam / Nomor Eksemplar"]
         P3["Melihat Pesan Transaksi Tidak Ditemukan"]
-        P4["Verifikasi Fisik Buku & Status Pembayaran Denda di Meja Layanan"]
+        P4["Verifikasi Fisik Buku; Denda (Bila Ada) Dibayar & Ditandai Lunas oleh Petugas"]
         P5["Menekan Tombol Proses Pengembalian"]
         P6["Menerima Konfirmasi Pengembalian Selesai"]
         E((("Selesai")))
@@ -210,7 +212,7 @@ flowchart LR
 
     %% 2.0 Katalog & Bookmark
     MHS -- "Kata kunci, bookmark" --> P2
-    D2 -- "Data buku & stok" --> P2
+    D2 -- "Data buku, jenis, cover & stok" --> P2
     D4 -- "Data bookmark" --> P2
     P2 -- "Simpan / hapus bookmark" --> D4
     P2 -- "Hasil cari, detail, daftar bookmark" --> MHS
@@ -318,6 +320,6 @@ Untuk memastikan semua diagram tidak saling bertabrakan sebelum masuk ke tahap p
 | Pemeriksaan | Status | Penjelasan Singkat |
 | --- | --- | --- |
 | **SRS ↔ Use Case Diagram** | Konsisten | Seluruh `FR-01`–`FR-12` terpetakan ke `UC-01`–`UC-11`. Semua *use case* wajib login (`<<include>> UC-01`) kecuali `UC-02` yang terbuka publik, dan `UC-01` berada penuh di dalam *system boundary*. |
-| **Use Case ↔ Activity Diagram** | Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) mengikuti aturan bisnis baku (kuota 3 buku, 7 hari, denda Rp1.000/hari, *hold* 1 × 24 jam) dan semua percabangannya berakhir dengan jelas. |
+| **Use Case ↔ Activity Diagram** | Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) mengikuti aturan bisnis baku (hanya buku fisik yang dapat direservasi/dipinjam pulang, kuota 3 pinjaman aktif, maksimal 3 reservasi aktif dan 1 per judul, 7 hari, denda Rp1.000/hari, *hold* 1 × 24 jam, tanpa perpanjangan) dan semua percabangannya berakhir dengan jelas. |
 | **Context Diagram ↔ DFD Level 0** | Seimbang (*Balanced*) | Ketiga entitas eksternal sama; seluruh aliran masuk/keluar (termasuk `Data login` ketiga aktor dan `Data pengembalian` Petugas) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
 | **DFD Level 0 (`3.0`) ↔ DFD Level 1** | Seimbang (*Balanced*) | Proses `3.0` diurai menjadi `3.1`–`3.4` dengan entitas eksternal (Mahasiswa & Petugas) dan *data store* (`D1`, `D2`, `D3`, `D5`) yang tetap sama, serta panah baca/tulis yang terpisah jelas. |
