@@ -44,7 +44,7 @@ Navigasi petugas dikelompokkan menjadi Layanan Sirkulasi (Dashboard, Reservasi M
 ### Pengelola Perpustakaan
 - **Dasbor & Laporan Bulanan:** Melihat ringkasan aktivitas sirkulasi serta menyaring, mengunduh, atau mencetak laporan peminjaman, pengembalian, dan denda berdasarkan bulan dan tahun.
 
-Navigasi pengelola: Dashboard dan Laporan Statistik.
+Navigasi pengelola: Dashboard, Laporan Statistik, Kelola Akun (akun petugas dan pengelola), dan Keluar.
 
 ## Aturan Sirkulasi
 
