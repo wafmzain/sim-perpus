@@ -12,7 +12,7 @@ Dokumen ini menjelaskan rancangan arsitektur **SIM-Perpus** sebelum masuk ke tah
 - [x] **2. Diagram arsitektur**
 - [x] **3. Komponen utama**
 - [x] **4. Rancangan *deployment***
-- [ ] **5. ERD atau model data yang sesuai**
+- [x] **5. ERD atau model data yang sesuai**
 - [x] **6. Tiga pertimbangan kualitas**
 - [x] **7. Alasan keputusan desain**
 
@@ -33,9 +33,9 @@ SIM-Perpus memakai **Layered Architecture (3 Lapisan / 3-Tier)** dengan pola **C
 Kami memilih susunan arsitektur ini karena lima alasan praktis:
 
 - **Stok buku harus selalu akurat:** Inti SIM-Perpus adalah jumlah stok *real-time*. Dengan server dan database terpusat, proses mengurangi stok dan mencatat reservasi dijalankan dalam satu paket transaksi yang harus berhasil bersamaan atau batal bersamaan. Jadi, tidak mungkin ada dua mahasiswa yang sama-sama berhasil memesan satu buku terakhir.
-- **Sesuai dengan ukuran aplikasi:** Aturan peminjaman memang cukup ketat (termasuk batal otomatis 1 × 24 jam), tetapi semuanya masih dalam satu layanan perpustakaan. Memisahkan tampilan, logika server, dan database sudah cukup — tidak perlu memecah aplikasi menjadi banyak server terpisah (*Microservices*).
+- **Sesuai dengan ukuran aplikasi:** Aturan peminjaman memang cukup ketat (termasuk kedaluwarsa otomatis 1 × 24 jam), tetapi semuanya masih dalam satu layanan perpustakaan. Memisahkan tampilan, logika server, dan database sudah cukup — tidak perlu memecah aplikasi menjadi banyak server terpisah (*Microservices*).
 - **Pas untuk tim 5 orang:** Pendekatan **Modular Monolith** memudahkan kami membagi pekerjaan per modul fitur di satu repositori tanpa repot mengurus banyak server.
-- **Lebih mudah dirawat dan diuji:** Karena lapisan tampilan, logika, dan data dipisah, mengubah tampilan di HP tidak akan mengganggu rumus perhitungan denda. Setiap modul juga gampang dites mengikuti 15 skenario uji (`TC-01`–`TC-15`). Kalau nanti memakai *framework* MVC, pola MVC tetap bisa dipakai di dalam lapisan tampilan dan aplikasi.
+- **Lebih mudah dirawat dan diuji:** Karena lapisan tampilan, logika, dan data dipisah, mengubah tampilan di HP tidak akan mengganggu rumus perhitungan denda. Setiap modul juga gampang dites mengikuti 25 skenario uji (`TC-01`–`TC-25`). Kalau nanti memakai *framework* MVC, pola MVC tetap bisa dipakai di dalam lapisan tampilan dan aplikasi.
 - **Mendukung keamanan dan kecepatan:** Pengecekan hak akses (RBAC) terpusat di server, data transaksi terjaga, dan pencarian katalog tetap cepat.
 
 ---
@@ -63,7 +63,7 @@ flowchart TB
             M5["Chat Bantuan & Laporan"]
         end
 
-        CRON["Auto-Expire 1×24 Jam\n(Batal Otomatis Reservasi Hangus)"]
+        CRON["Auto-Expire 1×24 Jam\n(Reservasi Kedaluwarsa Otomatis)"]
         DAL["Akses Database\n(Kueri Aman / ORM)"]
     end
 
@@ -82,9 +82,9 @@ flowchart TB
 
 1. **Mahasiswa** membuka katalog lewat browser, memilih buku yang tersedia, lalu menekan tombol **Reservasi**.
 2. **Autentikasi & RBAC** mengecek apakah mahasiswa sudah login dengan `NIM`. *(Untuk sekadar mencari buku di katalog, halaman tetap terbuka tanpa login.)*
-3. **Modul Reservasi & Sirkulasi** mengecek syarat peminjaman: akun aktif, tidak punya tunggakan denda, pinjaman aktif masih `< 3`, dan `stok > 0`.
+3. **Modul Reservasi & Sirkulasi** mengecek syarat peminjaman: koleksi berjenis buku fisik (jurnal cetak dan referensi skripsi hanya baca di tempat), akun aktif, tidak punya tunggakan denda, pinjaman aktif masih `< 3`, reservasi aktif masih `< 3`, belum ada reservasi aktif untuk judul yang sama, dan `stok > 0`.
 4. **Akses Database** mengurangi stok (`-1`) sekaligus menyimpan data reservasi dan Kode Reservasi Digital ke **Database** dalam satu langkah yang tuntas bersamaan.
-5. Jika buku tidak diambil dalam **1 × 24 jam**, komponen **Auto-Expire** otomatis mengubah status menjadi `dibatalkan` dan mengembalikan stok (`+1`).
+5. Jika buku tidak diambil dalam **1 × 24 jam**, komponen **Auto-Expire** otomatis mengubah status menjadi `kedaluwarsa`, mencatat `tanggal_batal`, dan mengembalikan stok (`+1`).
 
 ---
 
@@ -95,12 +95,12 @@ Di sisi server, fitur sistem dibagi menjadi **7 komponen utama** agar tugas tiap
 | No | Komponen / Modul | Tanggung Jawab Utama | Acuan SRS |
 | --- | --- | --- | --- |
 | 1 | **Autentikasi & RBAC** | Menangani login (NIM untuk mahasiswa, Username untuk petugas/pengelola), mengacak (*hash*) kata sandi, menjaga sesi login, dan memblokir akses di luar peran. | `FR-01`, `NF-01` |
-| 2 | **Katalog & Bookmark** | Menyediakan pencarian koleksi (judul, penulis, kategori) secara publik dan *real-time*, detail nomor panggil & lokasi rak, serta pengelolaan *bookmark* pribadi. | `FR-02`, `FR-03`, `FR-04` |
-| 3 | **Reservasi & Sirkulasi** | Mengecek syarat peminjam, menahan stok (`-1`) selama 1 × 24 jam, menerbitkan Kode Reservasi Digital, memproses konfirmasi pinjam atau pinjam langsung (jatuh tempo `+7` hari), dan menampilkan status serta riwayat pinjaman. | `FR-05`, `FR-06`, `FR-07` |
-| 4 | **Auto-Expire Reservasi** | Mengecek secara berkala reservasi yang melewati batas 1 × 24 jam, lalu membatalkannya otomatis dan mengembalikan stok (`+1`). | `FR-05` |
-| 5 | **Pengembalian & Denda** | Memproses pengembalian lewat NIM atau kode buku, menghitung denda otomatis (`hari_telat × Rp1.000`), mencatat pelunasan di meja layanan, mengubah status menjadi `selesai`, dan menambah stok (`+1`). | `FR-08` |
-| 6 | **Manajemen Anggota & Koleksi** | Tambah, ubah, dan nonaktifkan data mahasiswa dengan cek NIM unik, serta kelola data koleksi buku dengan aturan menolak hapus jika buku sedang dipinjam. | `FR-09`, `FR-10` |
-| 7 | **Chat Bantuan & Laporan Bulanan** | Mengelola percakapan teks dua arah mahasiswa–petugas secara berurutan, serta menyajikan rekap peminjaman, pengembalian, dan denda per bulan/tahun untuk Pengelola (bisa diunduh atau dicetak). | `FR-11`, `FR-12` |
+| 2 | **Katalog & Bookmark** | Menyediakan pencarian koleksi (judul, penulis, kategori) secara publik dan *real-time*, *cover*/*placeholder*, label **Referensi** untuk jurnal cetak dan referensi skripsi, detail nomor panggil & lokasi rak, serta pengelolaan *bookmark* pribadi. | `FR-02`, `FR-03`, `FR-04` |
+| 3 | **Reservasi & Sirkulasi** | Mengecek syarat peminjam (termasuk hanya buku fisik, maksimal 3 reservasi aktif, dan 1 reservasi aktif per judul), menahan stok (`-1`) selama 1 × 24 jam, menerbitkan Kode Reservasi Digital, memproses konfirmasi pinjam atau pinjam langsung (jatuh tempo `+7` hari, tanpa perpanjangan), dan menampilkan status serta riwayat pinjaman. | `FR-05`, `FR-06`, `FR-07` |
+| 4 | **Auto-Expire Reservasi** | Mengecek secara berkala reservasi yang melewati batas 1 × 24 jam, lalu mengubahnya menjadi `kedaluwarsa` dan mengembalikan stok (`+1`). | `FR-05` |
+| 5 | **Pengembalian & Denda** | Memproses pengembalian lewat NIM atau kode buku, menghitung denda final otomatis (`hari_telat × Rp1.000` per eksemplar), mengubah status menjadi `selesai`, menambah stok (`+1`), dan mencatat pelunasan denda yang dibayar langsung ke petugas. | `FR-08` |
+| 6 | **Manajemen Anggota & Koleksi** | Petugas membuat, mengubah, dan menonaktifkan data mahasiswa dengan cek NIM unik (tanpa pendaftaran mandiri), pengelola membuat/menonaktifkan akun staf, serta kelola data koleksi termasuk jenis koleksi dan *cover* dengan aturan menolak hapus jika koleksi masih direservasi/dipinjam. | `FR-01`, `FR-09`, `FR-10` |
+| 7 | **Chat Bantuan & Laporan Bulanan** | Mengelola percakapan teks dua arah mahasiswa–petugas secara berurutan (tanpa lampiran, mengikuti jam layanan), serta menyajikan rekap peminjaman, pengembalian, reservasi, denda terbit, dan denda lunas per bulan/tahun sesuai definisi `FR-11` untuk Pengelola (bisa diunduh atau dicetak). | `FR-11`, `FR-12` |
 
 ---
 
@@ -122,7 +122,7 @@ flowchart LR
     end
 
     subgraph DBNODE["Server Database"]
-        DB[("Database Relasional\n(MySQL / PostgreSQL)")]
+        DB[("Database Relasional\n(MySQL / MariaDB)")]
     end
 
     subgraph GIT["Version Control"]
@@ -139,13 +139,15 @@ flowchart LR
 | Lingkungan | Cara Menjalankan | Tujuan |
 | --- | --- | --- |
 | **Lokal (Laptop Tim)** | Dijalankan di laptop masing-masing anggota (`localhost`) dengan konfigurasi file `.env` pribadi. | Memudahkan 5 anggota mengerjakan fitur di branch masing-masing tanpa saling mengganggu dan tanpa biaya *hosting* selama pengembangan. |
-| **Cloud / Hosting Online** | Di-deploy ke layanan *cloud* (misalnya Vercel / Railway / Render + database *cloud* seperti Supabase) yang terhubung ke branch `main` GitHub. | Mendapatkan koneksi HTTPS otomatis, pembaruan otomatis setelah kode dicek tim, dan aplikasi tetap stabil saat diakses bersama (`NF-04` ≥ 99,5%). |
+| **Cloud / Hosting Online** | Di-deploy ke layanan *cloud* (misalnya Railway / Render) dengan database **MySQL/MariaDB** yang terhubung ke branch `main` GitHub. | Mendapatkan koneksi HTTPS otomatis, pembaruan otomatis setelah kode dicek tim, dan aplikasi tetap stabil saat diakses bersama (`NF-04` ≥ 99,5%). |
+
+SIM-Perpus berdiri sendiri dan tidak terintegrasi secara *real-time* dengan SLiMS pada semester ini. Sebelum *go-live*, petugas memasukkan atau mengimpor data awal anggota dan koleksi dari data SLiMS yang tersedia. Basis data dicadangkan setiap hari dengan retensi minimal 7 hari (`NF-04`).
 
 ---
 
 ## 5. ERD atau Model Data yang Sesuai
 
-*(Belum diisi — akan dilengkapi pada tahap perancangan ERD.)*
+Model data SIM-Perpus dirancang pada [`docs/03-database-erd.md`](03-database-erd.md) dengan basis data **MySQL/MariaDB**, terdiri dari 7 tabel utama: `anggota`, `staff_users`, `koleksi_buku` (termasuk `jenis_koleksi` dan `cover_url`), `transaksi_peminjaman` (termasuk status `kedaluwarsa`/`dibatalkan` dan `tanggal_batal`), `bookmark`, `denda`, dan `pesan_chat`. Tabel `transaksi_peminjaman` menjadi pusat relasi antara anggota, koleksi, dan petugas yang memverifikasi, sedangkan setiap transaksi dapat menghasilkan paling banyak satu catatan `denda`.
 
 ---
 
@@ -157,18 +159,18 @@ Mengacu pada standar kualitas perangkat lunak **ISO/IEC 25010:2023** dan kebutuh
 - **Kenapa penting:** Sistem punya tiga peran berbeda dan menyimpan data pribadi mahasiswa. Mahasiswa tidak boleh bisa mengubah stok buku, menghapus denda, atau membuka laporan pengelola.
 - **Cara menerapkannya:**
   - Pengecekan hak akses (RBAC) wajib dilakukan di **server**, bukan hanya menyembunyikan tombol di tampilan depan (jadi tetap ditolak meskipun pengguna mengetik URL secara langsung).
-  - Kata sandi diacak (*hash*) sebelum disimpan ke database, jadi tidak tersimpan sebagai teks biasa.
+  - Kata sandi di-*hash* dengan algoritma *password hashing* (mis. bcrypt) sebelum disimpan ke database, dan sesi berakhir otomatis setelah 30 menit tidak aktif (`NF-01`).
   - Input pengguna dipisahkan dari perintah database agar tidak bisa disisipi kode berbahaya, teks *chat* dibersihkan sebelum ditampilkan, dan koneksi memakai HTTPS.
 
 ### 2. Keandalan (*Reliability* — `NF-04` & Keutuhan Data)
 - **Kenapa penting:** Data stok dan peminjaman adalah inti sistem. Jika koneksi tiba-tiba putus di tengah proses atau dua mahasiswa memesan buku terakhir di waktu bersamaan, data tidak boleh rusak atau membuat stok jadi minus.
 - **Cara menerapkannya:**
   - Pengurangan/pengembalian stok dan pencatatan transaksi dijalankan sebagai satu paket transaksi database (berhasil keduanya atau batal keduanya, jadi stok tidak pernah selisih).
-  - Fitur **Auto-Expire 1 × 24 jam** menjaga agar stok tidak "nyangkut" karena reservasi yang tidak diambil.
+  - Fitur **Auto-Expire 1 × 24 jam** menjaga agar stok tidak "nyangkut" karena reservasi yang tidak diambil, dan *backup* basis data harian dengan retensi minimal 7 hari menjaga data dapat dipulihkan (`NF-04`).
   - *Hosting* di layanan *cloud* membantu menjaga sistem tetap aktif minimal **99,5% per bulan** (`NF-04`).
 
 ### 3. Kecepatan & Efisiensi (*Performance Efficiency* — `NF-02`)
-- **Kenapa penting:** Saat periode sibuk kampus, banyak mahasiswa bisa membuka katalog bersamaan. SRS menargetkan pencarian katalog dan muat halaman tetap **di bawah 2 detik** hingga 100 pengguna serentak.
+- **Kenapa penting:** Saat periode sibuk kampus, banyak mahasiswa bisa membuka katalog bersamaan. SRS menargetkan pencarian katalog dan muat halaman tetap **di bawah 2 detik untuk minimal 95% permintaan** pada data hingga 1.000 koleksi dan 50 pengguna bersamaan.
 - **Cara menerapkannya:**
   - Menambahkan **index** di database pada kolom yang sering dicari dan disaring (`judul`, `penulis`, `kategori`, `jenis_koleksi`, `nim`, `status_transaksi`) supaya pencarian tidak perlu membaca seluruh tabel satu per satu.
   - Menampilkan daftar buku, anggota, dan riwayat **per halaman** (*pagination*) agar halaman tetap ringan.
@@ -180,7 +182,7 @@ Mengacu pada standar kualitas perangkat lunak **ISO/IEC 25010:2023** dan kebutuh
 
 ## 7. Alasan Keputusan Desain
 
-Tabel ini merangkum 5 keputusan desain utama di SIM-Perpus beserta alasan pemilihannya:
+Tabel ini merangkum 6 keputusan desain utama di SIM-Perpus beserta alasan pemilihannya:
 
 | No | Keputusan Desain | Alasan Pemilihan |
 | --- | --- | --- |
@@ -189,3 +191,4 @@ Tabel ini merangkum 5 keputusan desain utama di SIM-Perpus beserta alasan pemili
 | 3 | **Auto-Expire Reservasi 1 × 24 Jam** | Membatalkan reservasi yang hangus secara otomatis agar stok tidak "nyangkut" dan petugas tidak perlu mengecek satu per satu secara manual. |
 | 4 | **Aplikasi Web Responsif** | Mahasiswa bisa langsung mengakses katalog dari HP tanpa instal aplikasi, sementara petugas dan pengelola bekerja di laptop meja layanan — satu aplikasi langsung melayani keduanya. |
 | 5 | **Katalog Publik, Transaksi Wajib Login** | Mahasiswa bisa cepat mengecek stok dan letak rak sebelum datang ke perpustakaan, sementara aksi yang mengubah data (reservasi, *bookmark*, *chat*, sirkulasi) tetap aman di balik login. |
+| 6 | **Berdiri Sendiri dari SLiMS + MySQL/MariaDB** | Semester ini SIM-Perpus tidak terintegrasi *real-time* dengan SLiMS; data awal anggota dan koleksi dimasukkan/diimpor petugas dari data SLiMS sebelum *go-live*. Basis data dipilih satu, yaitu MySQL/MariaDB, agar skema dan *deployment* tidak bercabang. |
