@@ -85,6 +85,8 @@ classDiagram
         +catatPinjamLangsung(nim, no_eksemplar) TransaksiPeminjaman
         +lihatDaftarPeminjaman(keyword, status) List~TransaksiPeminjaman~
         +prosesPengembalian(keyword) Denda
+        +lihatDaftarDenda(keyword, status) List~Denda~
+        +tandaiDendaLunas(id_denda) Denda
         +kelolaAnggota(data) void
         +kelolaKoleksi(data) void
         +balasChat(nim, isi_pesan) PesanChat

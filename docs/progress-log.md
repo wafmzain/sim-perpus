@@ -42,3 +42,7 @@ Pada 26 Desember 2026 dilakukan penyelarasan SRS dan dokumen turunannya (analisi
 ## Catatan 27 Desember 2026 — Halaman Peminjaman Langsung & Daftar Peminjaman
 
 Desain Figma ditambah halaman Peminjaman Langsung petugas (desktop dan mobile) dengan alur sirkulasi meja layanan seperti praktik SLiMS yang sudah dipakai perpustakaan: petugas memasukkan ID anggota (NIM) lalu kode eksemplar, nama anggota dan judul koleksi tampil otomatis, disertai panel cek kelayakan FR-07 dan halaman hasil transaksi. Ditambah pula menu dan halaman Daftar Peminjaman petugas (desktop dan mobile) untuk melihat seluruh pinjaman aktif dan yang terlambat dengan pencarian dan filter status. SRS (penjelasan FR-07, tanpa menambah FR baru), README, desain rinci, backlog Issue #7, dan rencana pengujian (`TC-26`) diperbarui agar sejalan dengan desain.
+
+## Catatan 27 Desember 2026 — Halaman Denda & Chat Mahasiswa
+
+Desain Figma ditambah halaman Denda petugas (desktop dan mobile) berisi daftar denda belum lunas dan yang sudah lunas dengan pencarian, filter status, dan aksi tandai lunas, serta halaman Chat Mahasiswa petugas (desktop dan mobile) berisi daftar percakapan masuk dan ruang balas. Keduanya adalah bagian dari FR-08 dan FR-12 yang sudah ada, tanpa menambah FR baru; SRS, desain rinci, dan backlog Issue #8 serta Issue #11 diperbarui agar sejalan dengan desain.

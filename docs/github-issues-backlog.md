@@ -87,6 +87,7 @@ Fokus *sprint* ketiga adalah alur utama perpustakaan: reservasi daring, konfirma
   - [ ] Sistem menghitung denda final otomatis jika melewati jatuh tempo (`hari_telat × Rp1.000` per eksemplar); estimasi denda berjalan tampil di status mahasiswa selama buku belum kembali.
   - [ ] Setelah diproses, status berubah menjadi `selesai`, catatan denda tersimpan, dan stok buku bertambah (`+1`), walaupun denda belum dibayar.
   - [ ] Petugas menandai denda `lunas` beserta `tanggal_bayar` setelah pembayaran langsung di meja layanan; denda `belum_lunas` memblokir reservasi dan peminjaman baru.
+  - [ ] Halaman Denda petugas menampilkan daftar denda belum lunas dan yang sudah lunas dengan pencarian NIM/nama, filter status, dan aksi tandai lunas.
 
 ### Issue #9: `[US-06] Pemantauan Status & Riwayat Peminjaman (FR-06)`
 - **Labels:** `priority: high`, `role: mahasiswa`, `sprint-3`
@@ -112,6 +113,7 @@ Fokus *sprint* terakhir adalah fitur pendukung (laporan bulanan dan *chat*), pen
 - **Acceptance Criteria:**
   - [ ] Mahasiswa dapat mengirim pesan bantuan dan melihat riwayat percakapan secara kronologis.
   - [ ] Petugas dapat melihat daftar pesan masuk dan membalas pesan mahasiswa.
+  - [ ] Halaman Chat Mahasiswa petugas menampilkan daftar percakapan masuk dan ruang balas untuk menjawab mahasiswa.
   - [ ] Validasi menolak pengiriman pesan kosong (`TC-21`); *chat* hanya teks tanpa lampiran dan dilayani mengikuti jam layanan perpustakaan.
 
 ### Issue #12: `[QA & Deploy] Eksekusi TC-01..TC-26 & Hosting Production`
