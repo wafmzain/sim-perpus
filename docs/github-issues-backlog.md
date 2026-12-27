@@ -77,6 +77,8 @@ Fokus *sprint* ketiga adalah alur utama perpustakaan: reservasi daring, konfirma
   - [ ] Konfirmasi mengubah status menjadi `dipinjam`, mencatat `tanggal_pinjam`, dan menetapkan `tanggal_jatuh_tempo` (`+7` hari kalender).
   - [ ] Tersedia formulir peminjaman langsung buku fisik (tanpa reservasi daring) dengan pengecekan akun aktif, jumlah pinjaman aktif `< 3`, dan status bebas denda.
   - [ ] Konfirmasi reservasi yang sudah `kedaluwarsa` ditolak (`TC-23`).
+  - [ ] Formulir peminjaman langsung mengikuti alur sirkulasi meja layanan: petugas memasukkan ID anggota (NIM) lalu kode eksemplar, nama anggota dan judul koleksi tampil otomatis, lalu hasil transaksi menampilkan status `dipinjam`, jatuh tempo, dan stok berkurang.
+  - [ ] Menu Daftar Peminjaman menampilkan seluruh pinjaman aktif dan yang terlambat dengan pencarian NIM/nama/kode eksemplar, filter status, dan estimasi denda (`TC-26`).
 
 ### Issue #8: `[US-08] Pengembalian Buku & Perhitungan Denda Otomatis (FR-08)`
 - **Labels:** `priority: high`, `role: petugas`, `sprint-3`

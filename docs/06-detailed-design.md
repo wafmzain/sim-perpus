@@ -329,7 +329,7 @@ Purwarupa antarmuka SIM-Perpus dirancang sebagai web responsif untuk HP (mahasis
 
 - **Publik:** katalog dan detail koleksi dengan *cover*/*placeholder*, stok *real-time*, lokasi rak, serta label **Referensi — baca di tempat** dan tombol reservasi nonaktif untuk jurnal cetak dan referensi skripsi.
 - **Mahasiswa:** dasbor ringkasan (reservasi aktif, pinjaman aktif, jatuh tempo, estimasi denda), katalog, *bookmark*, reservasi, Status & Riwayat Peminjaman (termasuk Reservasi Saya), *chat* bantuan, dan Profil Saya yang hanya-lihat.
-- **Petugas:** dasbor ringkasan (reservasi masuk, pinjaman aktif, denda belum lunas), reservasi masuk, peminjaman langsung, pengembalian, denda, data anggota, data koleksi termasuk unggah *cover*, dan *chat* mahasiswa.
+- **Petugas:** dasbor ringkasan (reservasi masuk, pinjaman aktif, denda belum lunas), reservasi masuk, peminjaman langsung, daftar peminjaman, pengembalian, denda, data anggota, data koleksi termasuk unggah *cover*, dan *chat* mahasiswa.
 - **Pengelola:** dasbor ringkasan metrik bulan berjalan, laporan statistik bulanan, dan pengelolaan akun petugas/pengelola.
 
 Tidak ada halaman pendaftaran anggota mandiri dan tidak ada notifikasi *push*/email, sesuai batasan ruang lingkup SRS. Status reservasi dan jatuh tempo dicek melalui dasbor serta Status & Riwayat Peminjaman.

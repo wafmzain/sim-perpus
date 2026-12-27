@@ -4,7 +4,7 @@ Dokumen ini menjadi panduan pengujian **SIM-Perpus** sebelum masuk tahap rilis d
 
 ---
 
-## 1. Pengujian Fungsional (`TC-01` – `TC-25`)
+## 1. Pengujian Fungsional (`TC-01` – `TC-26`)
 
 Pengujian fungsional memakai format perilaku ***Given-When-Then***: kondisi awal (*Given*), aksi yang dilakukan pengguna (*When*), dan hasil yang seharusnya muncul (*Then*).
 
@@ -38,6 +38,7 @@ Pengujian fungsional memakai format perilaku ***Given-When-Then***: kondisi awal
 | **TC-23** | US-07 | Konfirmasi Reservasi Kedaluwarsa Ditolak | Reservasi sudah melewati batas ambil 1 × 24 jam dan berstatus `kedaluwarsa`, stok sudah kembali. | Petugas mencoba mengonfirmasi kode reservasi tersebut. | Sistem menolak konfirmasi dengan pesan reservasi sudah kedaluwarsa dan status transaksi tidak berubah menjadi `dipinjam`. | Pending |
 | **TC-24** | US-11 | Laporan Periode Kosong | Pengelola memilih bulan/tahun tanpa transaksi apa pun. | Menampilkan laporan periode tersebut. | Seluruh metrik (peminjaman, pengembalian, reservasi, denda terbit, denda lunas) tampil bernilai nol tanpa error. | Pending |
 | **TC-25** | US-05 | Reservasi Ditolak (Kuota Pinjaman Penuh) | Mahasiswa sudah memiliki 3 pinjaman aktif berstatus `dipinjam` dan memilih buku fisik yang stoknya tersedia. | Menekan tombol **Reservasi**. | Sistem menolak pengajuan dengan pesan kuota maksimal 3 pinjaman aktif dan stok tidak berkurang. | Pending |
+| **TC-26** | US-07 | Daftar Peminjaman Petugas | Terdapat pinjaman aktif dan pinjaman terlambat. | Petugas membuka menu **Daftar Peminjaman**, lalu mencari berdasarkan NIM dan memfilter status terlambat. | Daftar menampilkan mahasiswa, NIM, judul, kode eksemplar, tanggal pinjam, jatuh tempo, status, dan estimasi denda; hasil pencarian/filter hanya menampilkan pinjaman yang sesuai. | Pending |
 
 ---
 

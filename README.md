@@ -39,7 +39,7 @@ Navigasi mahasiswa: Dashboard, Katalog Buku, Bookmark Saya, Reservasi Saya, Pemi
 - **Manajemen Master Data:** Mengelola data anggota (validasi NIM unik, status aktif/nonaktif) dan data koleksi buku.
 - **Layanan Bantuan:** Membalas pertanyaan mahasiswa secara kronologis.
 
-Navigasi petugas dikelompokkan menjadi Layanan Sirkulasi (Dashboard, Reservasi Masuk, Peminjaman Langsung, Pengembalian Buku, Denda), Manajemen Data (Data Anggota, Data Koleksi Buku), dan Komunikasi (Chat Mahasiswa).
+Navigasi petugas dikelompokkan menjadi Layanan Sirkulasi (Dashboard, Reservasi Masuk, Peminjaman Langsung, Daftar Peminjaman, Pengembalian Buku, Denda), Manajemen Data (Data Anggota, Data Koleksi Buku), dan Komunikasi (Chat Mahasiswa).
 
 ### Pengelola Perpustakaan
 - **Dasbor & Laporan Bulanan:** Melihat ringkasan aktivitas sirkulasi serta menyaring, mengunduh, atau mencetak laporan peminjaman, pengembalian, dan denda berdasarkan bulan dan tahun.
