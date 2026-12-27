@@ -83,11 +83,13 @@ classDiagram
         +login(username, password) bool
         +verifikasiReservasi(kode_reservasi) TransaksiPeminjaman
         +catatPinjamLangsung(nim, no_eksemplar) TransaksiPeminjaman
+        +lihatDaftarPeminjaman(keyword, status) List~TransaksiPeminjaman~
         +prosesPengembalian(keyword) Denda
         +kelolaAnggota(data) void
         +kelolaKoleksi(data) void
         +balasChat(nim, isi_pesan) PesanChat
         +generateLaporanBulanan(bulan, tahun) Report
+        +kelolaAkunStaff(data) void
     }
 
     class KoleksiBuku {
@@ -172,6 +174,8 @@ classDiagram
     Anggota "1" --> "0..*" PesanChat : mengirim_menerima
     StaffUser "0..1" --> "0..*" PesanChat : merespons
 ```
+
+Catatan peran pada `StaffUser`: `lihatDaftarPeminjaman(keyword, status)` dipakai petugas untuk menu Daftar Peminjaman (`FR-07`, pencarian NIM/nama/kode eksemplar dan filter status, termasuk estimasi denda pinjaman terlambat), sedangkan `kelolaAkunStaff(data)` hanya boleh dijalankan pengelola untuk membuat/menonaktifkan akun petugas dan pengelola (menu Kelola Akun, bagian dari `FR-01`); pembatasan ini ditegakkan lewat RBAC (`NF-01`).
 
 ---
 
@@ -289,8 +293,9 @@ Semua endpoint terlindungi wajib menyertakan header `Authorization: Bearer <toke
 ```
 
 ### Endpoint 2: Cek Status & Riwayat Peminjaman (`FR-06`)
-* **Method & URL:** `GET /api/peminjaman/{kode_reservasi}`
+* **Method & URL:** `GET /api/peminjaman/{id_transaksi}`
 * **Akses:** `anggota` (pemilik transaksi) / `petugas`
+* **Catatan:** Transaksi diidentifikasi dengan `id_transaksi`, bukan `kode_reservasi`, karena transaksi pinjam langsung di meja layanan tidak memiliki kode reservasi (`kode_reservasi` bernilai `null`, begitu pula `tanggal_reservasi` dan `batas_ambil_reservasi`). Kode reservasi tetap dapat dipakai petugas/mahasiswa sebagai kata kunci pencarian untuk menemukan `id_transaksi` terkait.
 
 **Response Sukses (`200 OK`):**
 ```json
@@ -320,6 +325,37 @@ Semua endpoint terlindungi wajib menyertakan header `Authorization: Bearer <toke
   }
 }
 ```
+
+### Endpoint 3: Daftar Peminjaman Petugas (`FR-07`)
+* **Method & URL:** `GET /api/petugas/peminjaman?search={keyword}&status={status}`
+* **Akses:** `petugas`
+* **Parameter:** `search` opsional (NIM, nama mahasiswa, atau kode eksemplar); `status` opsional (`dipinjam` untuk pinjaman aktif, `terlambat` untuk pinjaman aktif yang melewati `tanggal_jatuh_tempo`; tanpa filter berarti seluruh pinjaman aktif termasuk yang terlambat).
+
+**Response Sukses (`200 OK`):**
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "id_transaksi": 105,
+      "kode_reservasi": null,
+      "nim": "240100123",
+      "nama_mahasiswa": "John Doe",
+      "buku": {
+        "id_buku": 12,
+        "no_eksemplar": "EX-INF-0012",
+        "judul": "Rekayasa Perangkat Lunak"
+      },
+      "tanggal_pinjam": "2026-12-21",
+      "tanggal_jatuh_tempo": "2026-12-28",
+      "status_transaksi": "dipinjam",
+      "estimasi_denda": 0
+    }
+  ]
+}
+```
+
+Estimasi denda pinjaman terlambat dihitung berjalan (`hari_telat × Rp1.000` per eksemplar) tanpa membuat baris `denda`; nilai finalnya ditetapkan saat pengembalian (`FR-08`).
 
 ---
 

@@ -56,23 +56,6 @@ Agar ruang lingkup proyek tetap terarah selama satu semester, kami menetapkan ba
 - **Notifikasi *push* dan email berada di luar ruang lingkup.** Status reservasi, pinjaman, dan tanggal jatuh tempo dicek mahasiswa melalui dasbor serta menu Status & Riwayat Peminjaman.
 - Fitur pelaporan fokus pada rekap peminjaman, pengembalian, reservasi, dan denda berdasarkan filter bulan dan tahun (definisi metrik pada `FR-11`).
 
-### 1.5 Asumsi & Ketergantungan
-
-- Perpustakaan saat ini memakai SLiMS untuk layanan internal. Pada semester ini SIM-Perpus **berdiri sendiri dan tidak terintegrasi secara *real-time* dengan SLiMS**.
-- Sebelum SIM-Perpus digunakan (*go-live*), petugas memasukkan atau mengimpor data awal anggota dan koleksi dari data SLiMS yang tersedia. Setelah itu, data sirkulasi SIM-Perpus menjadi acuan untuk layanan daringnya.
-- *Chat* bantuan hanya berupa teks tanpa lampiran, dilayani mengikuti jam layanan perpustakaan. Pesan yang masuk di luar jam layanan dibalas saat layanan dibuka kembali dan seluruh percakapan tersimpan sebagai riwayat.
-- Dasbor mahasiswa, petugas, dan pengelola adalah halaman ringkasan dari kebutuhan fungsional yang sudah ada (mis. status pinjaman, reservasi masuk, dan laporan), bukan fitur terpisah di luar `FR-01`–`FR-12`.
-
-### 1.6 Definisi Status Transaksi
-
-| Status | Arti |
-| --- | --- |
-| `reservasi` | Reservasi aktif, stok sedang ditahan, menunggu diambil dan dikonfirmasi petugas dalam 1 × 24 jam. |
-| `dipinjam` | Buku sudah dikonfirmasi petugas dan sedang dipinjam mahasiswa. |
-| `selesai` | Buku sudah dikembalikan dan transaksi ditutup. |
-| `kedaluwarsa` | Reservasi melewati batas ambil 1 × 24 jam sehingga dibatalkan otomatis dan stok dikembalikan. |
-| `dibatalkan` | Reservasi dibatalkan sebelum kedaluwarsa (mis. dibatalkan mandiri oleh mahasiswa) dan stok dikembalikan. |
-
 ### 1.4 Metode Pengembangan
 
 Kami memilih gabungan **Model Agile dan Prototype** karena keduanya saling melengkapi untuk pengerjaan tim 5 orang:
@@ -97,11 +80,27 @@ flowchart LR
     end
 
     P3 -- "Disetujui" --> A1
-    A3 -- "Selesai (TC-01..TC-25 PASS)" --> DONE(["Aplikasi SIM-Perpus\nSiap Digunakan"])
+    A3 -- "Selesai (TC-01..TC-26 PASS)" --> DONE(["Aplikasi SIM-Perpus\nSiap Digunakan"])
 ```
 
 Kami tidak memilih **Waterfall** karena sifatnya kaku dan satu arah (sulit menerima perubahan di tengah pengembangan), sementara **Prototype murni** tanpa Agile kurang terstruktur untuk membagi pengerjaan *backend* dan basis data oleh 5 orang.
 
+### 1.5 Asumsi & Ketergantungan
+
+- Perpustakaan saat ini memakai SLiMS untuk layanan internal. Pada semester ini SIM-Perpus **berdiri sendiri dan tidak terintegrasi secara *real-time* dengan SLiMS**.
+- Sebelum SIM-Perpus digunakan (*go-live*), petugas memasukkan atau mengimpor data awal anggota dan koleksi dari data SLiMS yang tersedia. Setelah itu, data sirkulasi SIM-Perpus menjadi acuan untuk layanan daringnya.
+- *Chat* bantuan hanya berupa teks tanpa lampiran, dilayani mengikuti jam layanan perpustakaan. Pesan yang masuk di luar jam layanan dibalas saat layanan dibuka kembali dan seluruh percakapan tersimpan sebagai riwayat.
+- Dasbor mahasiswa, petugas, dan pengelola adalah halaman ringkasan dari kebutuhan fungsional yang sudah ada (mis. status pinjaman, reservasi masuk, dan laporan), bukan fitur terpisah di luar `FR-01`–`FR-12`.
+
+### 1.6 Definisi Status Transaksi
+
+| Status | Arti |
+| --- | --- |
+| `reservasi` | Reservasi aktif, stok sedang ditahan, menunggu diambil dan dikonfirmasi petugas dalam 1 × 24 jam. |
+| `dipinjam` | Buku sudah dikonfirmasi petugas dan sedang dipinjam mahasiswa. |
+| `selesai` | Buku sudah dikembalikan dan transaksi ditutup. |
+| `kedaluwarsa` | Reservasi melewati batas ambil 1 × 24 jam sehingga dibatalkan otomatis dan stok dikembalikan. |
+| `dibatalkan` | Reservasi dibatalkan sebelum kedaluwarsa (mis. dibatalkan mandiri oleh mahasiswa) dan stok dikembalikan. |
 ---
 
 ## 2. Pengguna Sistem & Hak Akses (RBAC)
@@ -161,14 +160,14 @@ Untuk menentukan urutan pengerjaan tiap *sprint*, setiap kebutuhan fungsional di
 
 | ID US | ID FR | Ringkasan | High Priority (Inti) | Medium Priority | Low Priority |
 | --- | --- | --- | --- | --- | --- |
-| **US-01** | FR-01 | Autentikasi | Login NIM/Username, *hashed password*, RBAC, dan Profil Saya hanya-lihat | *Remember Me* & tombol lihat/sembunyikan kata sandi | Catatan waktu login terakhir |
+| **US-01** | FR-01 | Autentikasi | Login NIM/Username, *hashed password*, RBAC, dan Profil Saya hanya-lihat | *Remember Me* (hanya mengingat ID login; sesi tetap berakhir setelah 30 menit tidak aktif sesuai `NF-01`) & tombol lihat/sembunyikan kata sandi | Catatan waktu login terakhir |
 | **US-02** | FR-02 | Detail Buku | Info bibliografi, nomor panggil, lokasi rak, dan stok aktual | Ringkasan / abstrak singkat buku | Ulasan atau *rating* buku |
 | **US-03** | FR-03 | Pencarian Katalog | Pencarian judul/penulis/kategori + stok *real-time* | Filter jenis koleksi dan tahun terbit | Saran kata kunci otomatis (*autocomplete*) |
 | **US-04** | FR-04 | *Bookmark* | Tombol simpan dan halaman daftar *bookmark* pribadi | Pengelompokan atau catatan singkat | Ekspor daftar *bookmark* ke PDF |
 | **US-05** | FR-05 | Reservasi Daring | Cek akun aktif, bebas denda, pinjaman aktif < 3 (reservasi belum dihitung), reservasi aktif < 3, tidak duplikat per judul, hanya buku fisik, *hold* stok 24 jam, kode reservasi | Pembatalan reservasi mandiri oleh mahasiswa | — |
 | **US-06** | FR-06 | Status & Riwayat | Daftar pinjaman aktif, jatuh tempo, dan arsip riwayat | Penanda warna saat mendekati jatuh tempo | Unduh bukti bebas pustaka |
 | **US-07** | FR-07 | Konfirmasi Pinjam | Verifikasi kode reservasi, cek ulang kelayakan dan kuota pinjaman aktif, lalu catat pinjam langsung | Cetak struk peminjaman | *Scan barcode* KTM |
-| **US-08** | FR-08 | Pengembalian & Denda | Proses kembali via NIM/kode, hitung denda otomatis, stok `+1` | Rincian riwayat pembayaran denda | Daftar keterlambatan aktif di dasbor petugas |
+| **US-08** | FR-08 | Pengembalian & Denda | Proses kembali via NIM/kode, hitung denda otomatis, stok `+1`, dan daftar peminjaman aktif & terlambat bagi petugas (menu Daftar Peminjaman, bagian dari `FR-07`) | Rincian riwayat pembayaran denda | — |
 | **US-09** | FR-09 | Manajemen Anggota | CRUD anggota, ubah status aktif/nonaktif, validasi NIM unik | Cari dan filter berdasarkan prodi | Reset kata sandi oleh petugas |
 | **US-10** | FR-10 | Manajemen Koleksi | CRUD koleksi, jenis koleksi, lokasi rak, nomor eksemplar, stok, dan *cover* buku | Filter berdasarkan rak atau kategori; impor data awal koleksi dari SLiMS | Impor data buku massal via CSV |
 | **US-11** | FR-11 | Laporan Bulanan | Tabel rekap peminjaman, pengembalian, reservasi, denda terbit, dan denda lunas per bulan/tahun sesuai definisi `FR-11` | Grafik tren + ekspor PDF/Excel | Perbandingan antarbulan atau antartahun |

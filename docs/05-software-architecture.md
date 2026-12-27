@@ -35,7 +35,7 @@ Kami memilih susunan arsitektur ini karena lima alasan praktis:
 - **Stok buku harus selalu akurat:** Inti SIM-Perpus adalah jumlah stok *real-time*. Dengan server dan database terpusat, proses mengurangi stok dan mencatat reservasi dijalankan dalam satu paket transaksi yang harus berhasil bersamaan atau batal bersamaan. Jadi, tidak mungkin ada dua mahasiswa yang sama-sama berhasil memesan satu buku terakhir.
 - **Sesuai dengan ukuran aplikasi:** Aturan peminjaman memang cukup ketat (termasuk kedaluwarsa otomatis 1 × 24 jam), tetapi semuanya masih dalam satu layanan perpustakaan. Memisahkan tampilan, logika server, dan database sudah cukup — tidak perlu memecah aplikasi menjadi banyak server terpisah (*Microservices*).
 - **Pas untuk tim 5 orang:** Pendekatan **Modular Monolith** memudahkan kami membagi pekerjaan per modul fitur di satu repositori tanpa repot mengurus banyak server.
-- **Lebih mudah dirawat dan diuji:** Karena lapisan tampilan, logika, dan data dipisah, mengubah tampilan di HP tidak akan mengganggu rumus perhitungan denda. Setiap modul juga gampang dites mengikuti 25 skenario uji (`TC-01`–`TC-25`). Kalau nanti memakai *framework* MVC, pola MVC tetap bisa dipakai di dalam lapisan tampilan dan aplikasi.
+- **Lebih mudah dirawat dan diuji:** Karena lapisan tampilan, logika, dan data dipisah, mengubah tampilan di HP tidak akan mengganggu rumus perhitungan denda. Setiap modul juga gampang dites mengikuti 26 skenario uji (`TC-01`–`TC-26`). Kalau nanti memakai *framework* MVC, pola MVC tetap bisa dipakai di dalam lapisan tampilan dan aplikasi.
 - **Mendukung keamanan dan kecepatan:** Pengecekan hak akses (RBAC) terpusat di server, data transaksi terjaga, dan pencarian katalog tetap cepat.
 
 ---

@@ -171,8 +171,8 @@ Mencatat seluruh siklus peminjaman — mulai dari pengajuan reservasi daring, ko
 | `nim` | `VARCHAR(15)` | FK → `anggota(nim)` | NIM peminjam |
 | `id_buku` | `INT` | FK → `koleksi_buku(id_buku)` | ID koleksi yang direservasi atau dipinjam |
 | `username_petugas` | `VARCHAR(50)` | FK → `staff_users(username)` | Petugas yang memverifikasi (*nullable* saat status masih reservasi) |
-| `tanggal_reservasi` | `DATETIME` | — | Waktu pengajuan reservasi daring |
-| `batas_ambil_reservasi` | `DATETIME` | — | Batas pengambilan (`tanggal_reservasi + 24 jam`) |
+| `tanggal_reservasi` | `DATETIME` | — | Waktu pengajuan reservasi daring (*nullable* jika pinjam langsung di meja layanan, karena tidak ada pengajuan reservasi) |
+| `batas_ambil_reservasi` | `DATETIME` | — | Batas pengambilan (`tanggal_reservasi + 24 jam`); *nullable* jika pinjam langsung di meja layanan, sejalan dengan `kode_reservasi` dan `tanggal_reservasi` yang juga `null` |
 | `tanggal_pinjam` | `DATE` | — | Tanggal resmi buku dikonfirmasi dan diambil |
 | `tanggal_jatuh_tempo` | `DATE` | — | Batas wajib kembali (**7 hari kalender** dari `tanggal_pinjam`) |
 | `tanggal_kembali` | `DATE` | — | Tanggal aktual buku dikembalikan |

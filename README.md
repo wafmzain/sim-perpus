@@ -96,7 +96,7 @@ Seluruh artefak analisis, perancangan, dan rencana pengujian tersimpan di folder
 | [Spesifikasi Kebutuhan (SRS)](docs/01-srs.md) | Kebutuhan fungsional (`FR-01`–`FR-12`), nonfungsional (`NF-01`–`NF-05`), *user story*, dan RTM |
 | [Analisis Sistem](docs/02-system-analysis.md) | *Use case diagram*, *activity diagram*, diagram konteks, dan DFD |
 | [Perancangan Basis Data](docs/03-database-erd.md) | *Entity Relationship Diagram* (ERD) dan kamus data |
-| [Rencana Pengujian](docs/04-test-plan-and-report.md) | Skenario uji fungsional (`TC-01`–`TC-25`) dan verifikasi nonfungsional |
+| [Rencana Pengujian](docs/04-test-plan-and-report.md) | Skenario uji fungsional (`TC-01`–`TC-26`) dan verifikasi nonfungsional |
 | [Arsitektur Perangkat Lunak](docs/05-software-architecture.md) | Gaya arsitektur, 7 komponen utama, rancangan *deployment*, dan keputusan desain |
 | [Desain Rinci](docs/06-detailed-design.md) | *Class diagram*, *sequence diagram*, kontrak API, desain UI, dan pseudocode proses inti |
 | [Backlog Issues](docs/github-issues-backlog.md) | Rincian *user story* dan *acceptance criteria* per *sprint* (`US-01`–`US-12`) |
@@ -112,7 +112,7 @@ Seluruh artefak analisis, perancangan, dan rencana pengujian tersimpan di folder
 | **M1 — Desain, DB & Auth** | Arsitektur, ERD, Prototype UI/UX, Setup Repo, `US-01` (Auth & RBAC) | `██████░░░░` 60% | Berjalan |
 | **M2 — Master Data & Katalog** | `US-09`, `US-10`, `US-02`, `US-03`, `US-04` | `░░░░░░░░░░` 0% | Belum Dimulai |
 | **M3 — Sirkulasi Inti** | `US-05`, `US-07`, `US-08`, `US-06` | `░░░░░░░░░░` 0% | Belum Dimulai |
-| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-25`, Deploy Production | `░░░░░░░░░░` 0% | Belum Dimulai |
+| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, Pengujian `TC-01`–`TC-26`, Deploy Production | `░░░░░░░░░░` 0% | Belum Dimulai |
 
 ## Struktur Repositori
 

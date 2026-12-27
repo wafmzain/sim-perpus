@@ -114,9 +114,9 @@ Fokus *sprint* terakhir adalah fitur pendukung (laporan bulanan dan *chat*), pen
   - [ ] Petugas dapat melihat daftar pesan masuk dan membalas pesan mahasiswa.
   - [ ] Validasi menolak pengiriman pesan kosong (`TC-21`); *chat* hanya teks tanpa lampiran dan dilayani mengikuti jam layanan perpustakaan.
 
-### Issue #12: `[QA & Deploy] Eksekusi TC-01..TC-25 & Hosting Production`
+### Issue #12: `[QA & Deploy] Eksekusi TC-01..TC-26 & Hosting Production`
 - **Labels:** `testing`, `deployment`, `sprint-4`
 - **Acceptance Criteria:**
-  - [ ] Seluruh 25 skenario pada [`docs/04-test-plan-and-report.md`](04-test-plan-and-report.md) lulus uji (`PASS`).
+  - [ ] Seluruh 26 skenario pada [`docs/04-test-plan-and-report.md`](04-test-plan-and-report.md) lulus uji (`PASS`).
   - [ ] Aplikasi di-hosting secara publik (*live URL* aktif) dengan 3 akun demo.
   - [ ] `README.md` dilengkapi *screenshot* tampilan responsif dan tautan *Live Demo*.

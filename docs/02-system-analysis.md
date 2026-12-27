@@ -10,7 +10,7 @@ Diagram ini memetakan siapa saja pengguna sistem dan fitur apa yang bisa mereka 
 
 Semua fitur transaksi dan pengelolaan data (`UC-03`–`UC-11`) terhubung dengan relasi `<<include>>` ke `UC-01 (Autentikasi)` karena mewajibkan login. Khusus `UC-02 (Pencarian Katalog & Detail Buku)` dibiarkan terbuka tanpa login agar mahasiswa bisa mengecek stok dan lokasi rak secara langsung.
 
-Catatan penyelarasan dengan SRS: dasbor tiap peran adalah halaman ringkasan dari *use case* yang sudah ada, bukan *use case* tersendiri. Menu Reservasi Saya adalah bagian dari `UC-05`, menu Denda petugas adalah bagian dari `UC-08`, dan Profil Saya yang hanya-lihat adalah bagian dari `UC-01`. Pendaftaran anggota mandiri dan notifikasi *push*/email berada di luar ruang lingkup; akun anggota dibuat petugas, sedangkan akun petugas/pengelola dibuat dan dinonaktifkan oleh pengelola sebagai fungsi administratif terkait `UC-01`.
+Catatan penyelarasan dengan SRS: dasbor tiap peran adalah halaman ringkasan dari *use case* yang sudah ada, bukan *use case* tersendiri. Menu Reservasi Saya adalah bagian dari `UC-05`, menu Daftar Peminjaman petugas adalah bagian dari `UC-07`, menu Denda petugas adalah bagian dari `UC-08`, menu Kelola Akun pengelola adalah bagian dari `UC-01`, dan Profil Saya yang hanya-lihat adalah bagian dari `UC-01`. Pendaftaran anggota mandiri dan notifikasi *push*/email berada di luar ruang lingkup; akun anggota dibuat petugas, sedangkan akun petugas/pengelola dibuat dan dinonaktifkan oleh pengelola sebagai fungsi administratif terkait `UC-01`.
 
 ```mermaid
 flowchart LR
@@ -163,11 +163,11 @@ flowchart LR
     MHS -- "Data login, Kata kunci pencarian,\nPermintaan bookmark, Permintaan reservasi,\nPermintaan status & riwayat, Pesan chat" --> SYS
     SYS -- "Hasil validasi login, Info katalog & detail,\nDaftar bookmark, Kode reservasi,\nStatus & riwayat pinjam, Balasan chat" --> MHS
 
-    PTG -- "Data login, Data anggota, Data koleksi,\nKonfirmasi reservasi, Data peminjaman,\nData pengembalian, Balasan chat" --> SYS
-    SYS -- "Hasil validasi login, Daftar reservasi,\nBukti peminjaman, Bukti pengembalian & denda,\nInfo anggota & koleksi, Pesan mahasiswa" --> PTG
+    PTG -- "Data login, Data anggota, Data koleksi,\nKonfirmasi reservasi, Data peminjaman,\nPermintaan daftar peminjaman,\nData pengembalian, Balasan chat" --> SYS
+    SYS -- "Hasil validasi login, Daftar reservasi,\nDaftar peminjaman aktif & terlambat,\nBukti peminjaman, Bukti pengembalian & denda,\nInfo anggota & koleksi, Pesan mahasiswa" --> PTG
 
-    PGL -- "Data login, Filter periode\n(bulan & tahun)" --> SYS
-    SYS -- "Hasil validasi login,\nLaporan statistik sirkulasi & denda" --> PGL
+    PGL -- "Data login, Filter periode (bulan & tahun),\nData akun petugas/pengelola (Kelola Akun)" --> SYS
+    SYS -- "Hasil validasi login, Info akun petugas & pengelola,\nLaporan statistik sirkulasi & denda" --> PGL
 ```
 
 ---
@@ -209,6 +209,9 @@ flowchart LR
     P1 -- "Hasil login" --> MHS
     P1 -- "Hasil login" --> PTG
     P1 -- "Hasil login" --> PGL
+    PGL -- "Data akun petugas/pengelola (Kelola Akun)" --> P1
+    P1 -- "Simpan / ubah status akun staf" --> D1
+    P1 -- "Info akun petugas & pengelola" --> PGL
 
     %% 2.0 Katalog & Bookmark
     MHS -- "Kata kunci, bookmark" --> P2
@@ -219,7 +222,7 @@ flowchart LR
 
     %% 3.0 Reservasi & Peminjaman
     MHS -- "Permintaan reservasi, status & riwayat" --> P3
-    PTG -- "Konfirmasi reservasi / pinjam langsung" --> P3
+    PTG -- "Konfirmasi reservasi / pinjam langsung,\npermintaan daftar peminjaman" --> P3
     D1 -- "Status anggota" --> P3
     D5 -- "Status denda" --> P3
     D2 -- "Info stok buku" --> P3
@@ -227,7 +230,7 @@ flowchart LR
     D3 -- "Data reservasi & pinjam" --> P3
     P3 -- "Simpan / update transaksi" --> D3
     P3 -- "Kode reservasi, status & riwayat" --> MHS
-    P3 -- "Daftar reservasi & bukti pinjam" --> PTG
+    P3 -- "Daftar reservasi, daftar peminjaman aktif & terlambat,\n& bukti pinjam" --> PTG
 
     %% 4.0 Chat
     MHS -- "Pesan bantuan" --> P4
@@ -297,14 +300,14 @@ flowchart LR
     P32 -- "Data reservasi & kode" --> D3
     P32 -- "Kode & status reservasi" --> MHS
 
-    PTG -- "Konfirmasi reservasi / NIM & no. eksemplar" --> P33
+    PTG -- "Konfirmasi reservasi / NIM & no. eksemplar,\npermintaan daftar peminjaman" --> P33
     D1 -- "Status keanggotaan" --> P33
     D2 -- "Info stok (pinjam langsung)" --> P33
     D5 -- "Status denda aktif" --> P33
     D3 -- "Data reservasi & pinjaman aktif" --> P33
     P33 -- "Update status Dipinjam" --> D3
     P33 -- "Update stok (jika pinjam langsung)" --> D2
-    P33 -- "Daftar reservasi & bukti pinjam" --> PTG
+    P33 -- "Daftar reservasi, daftar peminjaman aktif & terlambat,\n& bukti pinjam" --> PTG
 
     MHS -- "Permintaan status & riwayat" --> P34
     D3 -- "Data transaksi peminjaman" --> P34
@@ -321,5 +324,5 @@ Untuk memastikan semua diagram tidak saling bertabrakan sebelum masuk ke tahap p
 | --- | --- | --- |
 | **SRS ↔ Use Case Diagram** | Konsisten | Seluruh `FR-01`–`FR-12` terpetakan ke `UC-01`–`UC-11`. Semua *use case* wajib login (`<<include>> UC-01`) kecuali `UC-02` yang terbuka publik, dan `UC-01` berada penuh di dalam *system boundary*. |
 | **Use Case ↔ Activity Diagram** | Konsisten | Alur `UC-04` (Reservasi) dan `UC-08` (Pengembalian & Denda) mengikuti aturan bisnis baku (hanya buku fisik yang dapat direservasi/dipinjam pulang, kuota 3 pinjaman aktif, maksimal 3 reservasi aktif dan 1 per judul, 7 hari, denda Rp1.000/hari, *hold* 1 × 24 jam, tanpa perpanjangan) dan semua percabangannya berakhir dengan jelas. |
-| **Context Diagram ↔ DFD Level 0** | Seimbang (*Balanced*) | Ketiga entitas eksternal sama; seluruh aliran masuk/keluar (termasuk `Data login` ketiga aktor dan `Data pengembalian` Petugas) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
+| **Context Diagram ↔ DFD Level 0** | Seimbang (*Balanced*) | Ketiga entitas eksternal sama; seluruh aliran masuk/keluar (termasuk `Data login` ketiga aktor, `Data pengembalian` dan permintaan daftar peminjaman Petugas, serta data akun petugas/pengelola (Kelola Akun) Pengelola) terpetakan ke proses `1.0`–`8.0`; `D5` terhubung ke `8.0` untuk laporan denda. |
 | **DFD Level 0 (`3.0`) ↔ DFD Level 1** | Seimbang (*Balanced*) | Proses `3.0` diurai menjadi `3.1`–`3.4` dengan entitas eksternal (Mahasiswa & Petugas) dan *data store* (`D1`, `D2`, `D3`, `D5`) yang tetap sama, serta panah baca/tulis yang terpisah jelas. |

@@ -14,7 +14,7 @@ Gambaran cepat posisi pengerjaan proyek dari `M0` hingga `M4`:
 | **M1 — Desain, DB & Auth** | Perancangan arsitektur, ERD, purwarupa UI/UX, setup repositori, `US-01` (Auth & RBAC) | Berjalan | Pasca-UTS |
 | **M2 — Master Data & Katalog** | `US-09`, `US-10`, `US-02`, `US-03`, `US-04` | Belum Dimulai | Sprint 2 |
 | **M3 — Sirkulasi Inti** | `US-05`, `US-07`, `US-08`, `US-06` | Belum Dimulai | Sprint 3 |
-| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, pengujian `TC-01`–`TC-25`, *deploy production* | Belum Dimulai | UAS |
+| **M4 — Laporan, Chat, Uji & Hosting** | `US-11`, `US-12`, pengujian `TC-01`–`TC-26`, *deploy production* | Belum Dimulai | UAS |
 
 ---
 
@@ -31,7 +31,7 @@ Catatan target, hasil/bukti dokumen, dan tindak lanjut pada tiap pertemuan perku
 | **Pertemuan 12** | — | M3 | `US-05` Reservasi Daring (*Hold* 24 jam) + `US-07` Konfirmasi Pinjam | *(Belum tersedia)* | — | Belum Dimulai |
 | **Pertemuan 13** | — | M3 | `US-08` Pengembalian & Denda Otomatis + `US-06` Status & Riwayat | *(Belum tersedia)* | — | Belum Dimulai |
 | **Pertemuan 14** | — | M4 | `US-11` Laporan Bulanan + `US-12` *Chat* Bantuan | *(Belum tersedia)* | — | Belum Dimulai |
-| **Pertemuan 15 (UAS)** | — | M4 | Pengujian `TC-01`–`TC-25` + hosting *production* | [`docs/04-test-plan-and-report.md`](04-test-plan-and-report.md) | — | Belum Dimulai |
+| **Pertemuan 15 (UAS)** | — | M4 | Pengujian `TC-01`–`TC-26` + hosting *production* | [`docs/04-test-plan-and-report.md`](04-test-plan-and-report.md) | — | Belum Dimulai |
 
 ---
 
