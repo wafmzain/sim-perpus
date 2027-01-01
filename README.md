@@ -169,3 +169,63 @@ Departemen Teknik Informatika, Universitas Teknologi Bandung
 </table>
 
 </div>
+
+## Panduan Kolaborasi Git (Edit Bareng)
+
+Agar pekerjaan 5 anggota tim tetap rapi dan tidak saling menimpa, ikuti alur kolaborasi Git berikut:
+
+### 1. Clone Repositori (Wajib `git clone`, Jangan Download ZIP)
+
+Jalankan sekali di komputer masing-masing (menggunakan **Download ZIP** akan menghilangkan riwayat Git sehingga tidak bisa `pull`/`push`):
+
+```bash
+git clone https://github.com/wafmzain/sim-perpus.git
+cd sim-perpus
+```
+
+### 2. Alur Kerja Harian (Selalu di Branch Sendiri)
+
+```bash
+# 1. Pastikan mulai dari branch main terbaru
+git checkout main
+git pull origin main
+
+# 2. Buat branch baru sesuai nama/tugas
+git checkout -b nama/tugas
+
+# 3. Lakukan perubahan pada file proyek, lalu simpan & kirim
+git add .
+git commit -m "feat: deskripsi singkat perubahan"
+git push -u origin nama/tugas
+```
+
+### 3. Gabung Perubahan lewat Pull Request (PR) → Merge
+
+1. Buka repositori **SIM-Perpus** di GitHub.
+2. Klik tombol **Compare & pull request** pada branch `nama/tugas` yang baru di-push.
+3. Isi deskripsi sesuai template PR (`Ringkasan Perubahan`, `Jenis Perubahan`, dan `Checklist Review`).
+4. Minta anggota lain meninjau perubahan (*Code Review*).
+5. Jika sudah disetujui dan tidak ada konflik, klik **Merge pull request** ke branch `main`.
+
+### 4. Sinkronisasi Ulang Setelah PR Orang Lain Di-merge
+
+Ambil pembaruan terbaru dari `main` agar branch lokal tetap selaras:
+
+```bash
+# Jika ingin kembali ke main lalu membuat branch tugas baru
+git checkout main
+git pull origin main
+
+# Atau jika masih melanjutkan branch tugas yang sama
+git checkout nama/tugas
+git fetch origin
+git merge origin/main
+```
+
+### 5. Aturan Aman (Termasuk Saat Memakai Agen AI / Antigravity)
+
+> [!CAUTION]
+> - **Jangan** edit, commit, atau `git push` langsung ke branch `main` — selalu gunakan branch `nama/tugas` dan Pull Request.
+> - **Jangan** jalankan `git push --force` karena bisa menghapus riwayat commit anggota lain.
+> - **Jangan** commit file rahasia atau kredensial seperti `.env`, `.env.local`, *API key*, maupun *password*.
+> - Saat memakai agen AI / Antigravity, ingatkan agen di awal prompt nama branch aktif yang digunakan (mis. `nama/tugas`).
