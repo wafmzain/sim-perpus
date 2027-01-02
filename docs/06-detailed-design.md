@@ -29,7 +29,7 @@ flowchart TB
     end
 
     subgraph DATA["3. Data Layer (Database Relasional)"]
-        DB[("sim_perpus (MySQL / PostgreSQL)\n7 Tabel Utama")]
+        DB[("sim_perpus (MySQL / MariaDB)\n7 Tabel Utama")]
     end
 
     UI_MHS & UI_PTG & UI_PGL -- "HTTPS (JSON / Request-Response)" --> AUTH
@@ -40,11 +40,13 @@ flowchart TB
 ```
 
 **Ringkasan Aturan Bisnis Baku (Acuan SRS):**
-* **Jenis Koleksi:** `buku_fisik`, `jurnal_cetak`, `referensi_skripsi` (memiliki `nomor_panggil`, `no_eksemplar` unik, dan `lokasi_rak`).
-* **Kuota Peminjaman:** Maksimal **3 eksemplar** aktif per anggota.
-* **Lama Peminjaman:** **7 hari kalender** sejak `tanggal_pinjam`.
-* **Denda Keterlambatan:** **Rp1.000** per hari per eksemplar.
-* **Batas Ambil Reservasi:** **1 × 24 jam** (otomatis `dibatalkan` oleh Auto-Expire dan stok `+1` jika terlewat).
+* **Jenis Koleksi:** `buku_fisik`, `jurnal_cetak`, `referensi_skripsi` (memiliki `nomor_panggil`, `no_eksemplar` unik per entri judul, `lokasi_rak`, dan `cover_url`). Hanya `buku_fisik` yang dapat direservasi/dipinjam pulang; `jurnal_cetak` dan `referensi_skripsi` hanya baca di tempat dan berlabel **Referensi** di katalog.
+* **Kuota Peminjaman:** Maksimal **3 pinjaman aktif** (`dipinjam`) per anggota; reservasi aktif tidak dihitung dan kuota dicek ulang saat konfirmasi.
+* **Batas Reservasi Aktif:** Maksimal **3 reservasi aktif** per anggota dan **1 reservasi aktif per judul** per anggota.
+* **Lama Peminjaman:** **7 hari kalender** sejak `tanggal_pinjam`, tanpa perpanjangan.
+* **Denda Keterlambatan:** **Rp1.000** per hari per eksemplar sejak melewati jatuh tempo; estimasi berjalan tampil selama belum kembali, nilai final ditetapkan saat pengembalian, dibayar langsung ke petugas yang menandai lunas, dan denda belum lunas memblokir reservasi/peminjaman baru.
+* **Batas Ambil Reservasi:** **1 × 24 jam** (otomatis `kedaluwarsa` oleh Auto-Expire dan stok `+1` jika terlewat).
+* **Definisi Stok:** `stok` adalah jumlah eksemplar yang tersedia untuk direservasi/dipinjam saat ini.
 
 ---
 
@@ -81,11 +83,15 @@ classDiagram
         +login(username, password) bool
         +verifikasiReservasi(kode_reservasi) TransaksiPeminjaman
         +catatPinjamLangsung(nim, no_eksemplar) TransaksiPeminjaman
+        +lihatDaftarPeminjaman(keyword, status) List~TransaksiPeminjaman~
         +prosesPengembalian(keyword) Denda
+        +lihatDaftarDenda(keyword, status) List~Denda~
+        +tandaiDendaLunas(id_denda) Denda
         +kelolaAnggota(data) void
         +kelolaKoleksi(data) void
         +balasChat(nim, isi_pesan) PesanChat
         +generateLaporanBulanan(bulan, tahun) Report
+        +kelolaAkunStaff(data) void
     }
 
     class KoleksiBuku {
@@ -100,9 +106,11 @@ classDiagram
         +int tahun_terbit
         +string lokasi_rak
         +int stok
+        +string cover_url
         +datetime created_at
         +datetime updated_at
         +cekKetersediaan() bool
+        +bolehDireservasi() bool
         +updateStok(delta) void
     }
 
@@ -117,6 +125,7 @@ classDiagram
         +date tanggal_pinjam
         +date tanggal_jatuh_tempo
         +date tanggal_kembali
+        +datetime tanggal_batal
         +string status_transaksi
         +datetime created_at
         +datetime updated_at
@@ -168,6 +177,8 @@ classDiagram
     StaffUser "0..1" --> "0..*" PesanChat : merespons
 ```
 
+Catatan peran pada `StaffUser`: `lihatDaftarPeminjaman(keyword, status)` dipakai petugas untuk menu Daftar Peminjaman (`FR-07`, pencarian NIM/nama/kode eksemplar dan filter status, termasuk estimasi denda pinjaman terlambat), sedangkan `kelolaAkunStaff(data)` hanya boleh dijalankan pengelola untuk membuat/menonaktifkan akun petugas dan pengelola (menu Kelola Akun, bagian dari `FR-01`); pembatasan ini ditegakkan lewat RBAC (`NF-01`).
+
 ---
 
 ## 3. Sequence Diagram (Skenario Utama)
@@ -189,12 +200,14 @@ sequenceDiagram
     API->>Svc: buatReservasi(nim, id_buku)
     Svc->>DB: Cek status_anggota & denda belum_lunas
     DB-->>Svc: status_anggota = 'aktif', denda_aktif = 0
-    Svc->>DB: Hitung transaksi aktif ('reservasi', 'dipinjam')
+    Svc->>DB: Hitung pinjaman aktif ('dipinjam'; reservasi belum dikonfirmasi tidak dihitung)
     DB-->>Svc: jumlah_aktif = 1 (maks. 3)
-    Svc->>DB: Cek stok koleksi_buku (id_buku)
-    DB-->>Svc: stok = 2
+    Svc->>DB: Hitung reservasi aktif & cek duplikat judul yang sama
+    DB-->>Svc: reservasi_aktif = 1 (maks. 3), duplikat = tidak ada
+    Svc->>DB: Cek jenis_koleksi & stok koleksi_buku (id_buku)
+    DB-->>Svc: jenis_koleksi = 'buku_fisik', stok = 2
 
-    alt Akun layak & kuota < 3 & stok > 0
+    alt Akun layak & buku fisik & kuota < 3 & reservasi aktif < 3 & tidak duplikat & stok > 0
         Svc->>DB: BEGIN TRANSACTION
         Svc->>DB: UPDATE koleksi_buku SET stok = stok - 1 WHERE id_buku = ?
         Svc->>DB: INSERT transaksi_peminjaman (status='reservasi', batas_ambil=+24 jam)
@@ -277,13 +290,14 @@ Semua endpoint terlindungi wajib menyertakan header `Authorization: Bearer <toke
 ```json
 {
   "status": "error",
-  "message": "Reservasi ditolak: stok habis, kuota maksimal 3 eksemplar tercapai, akun non-aktif, atau masih ada denda belum lunas."
+  "message": "Reservasi ditolak: koleksi referensi hanya baca di tempat, stok habis, kuota 3 pinjaman aktif tercapai, reservasi aktif sudah 3, judul yang sama sudah direservasi, akun non-aktif, atau masih ada denda belum lunas."
 }
 ```
 
 ### Endpoint 2: Cek Status & Riwayat Peminjaman (`FR-06`)
-* **Method & URL:** `GET /api/peminjaman/{kode_reservasi}`
+* **Method & URL:** `GET /api/peminjaman/{id_transaksi}`
 * **Akses:** `anggota` (pemilik transaksi) / `petugas`
+* **Catatan:** Transaksi diidentifikasi dengan `id_transaksi`, bukan `kode_reservasi`, karena transaksi pinjam langsung di meja layanan tidak memiliki kode reservasi (`kode_reservasi` bernilai `null`, begitu pula `tanggal_reservasi` dan `batas_ambil_reservasi`). Kode reservasi tetap dapat dipakai petugas/mahasiswa sebagai kata kunci pencarian untuk menemukan `id_transaksi` terkait.
 
 **Response Sukses (`200 OK`):**
 ```json
@@ -314,11 +328,49 @@ Semua endpoint terlindungi wajib menyertakan header `Authorization: Bearer <toke
 }
 ```
 
+### Endpoint 3: Daftar Peminjaman Petugas (`FR-07`)
+* **Method & URL:** `GET /api/petugas/peminjaman?search={keyword}&status={status}`
+* **Akses:** `petugas`
+* **Parameter:** `search` opsional (NIM, nama mahasiswa, atau kode eksemplar); `status` opsional (`dipinjam` untuk pinjaman aktif, `terlambat` untuk pinjaman aktif yang melewati `tanggal_jatuh_tempo`; tanpa filter berarti seluruh pinjaman aktif termasuk yang terlambat).
+
+**Response Sukses (`200 OK`):**
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "id_transaksi": 105,
+      "kode_reservasi": null,
+      "nim": "240100123",
+      "nama_mahasiswa": "John Doe",
+      "buku": {
+        "id_buku": 12,
+        "no_eksemplar": "EX-INF-0012",
+        "judul": "Rekayasa Perangkat Lunak"
+      },
+      "tanggal_pinjam": "2026-12-21",
+      "tanggal_jatuh_tempo": "2026-12-28",
+      "status_transaksi": "dipinjam",
+      "estimasi_denda": 0
+    }
+  ]
+}
+```
+
+Estimasi denda pinjaman terlambat dihitung berjalan (`hari_telat × Rp1.000` per eksemplar) tanpa membuat baris `denda`; nilai finalnya ditetapkan saat pengembalian (`FR-08`).
+
 ---
 
 ## 5. Desain UI (Wireframe)
 
-*(Belum diisi — akan dilengkapi pada tahap perancangan UI/UX.)*
+Purwarupa antarmuka SIM-Perpus dirancang sebagai web responsif untuk HP (mahasiswa) dan laptop (petugas/pengelola), mengikuti kebutuhan `FR-01`–`FR-12` pada SRS. Halaman utamanya adalah:
+
+- **Publik:** katalog dan detail koleksi dengan *cover*/*placeholder*, stok *real-time*, lokasi rak, serta label **Referensi — baca di tempat** dan tombol reservasi nonaktif untuk jurnal cetak dan referensi skripsi.
+- **Mahasiswa:** dasbor ringkasan (reservasi aktif, pinjaman aktif, jatuh tempo, estimasi denda), katalog, *bookmark*, reservasi, Status & Riwayat Peminjaman (termasuk Reservasi Saya), *chat* bantuan, dan Profil Saya yang hanya-lihat.
+- **Petugas:** dasbor ringkasan (reservasi masuk, pinjaman aktif, denda belum lunas), reservasi masuk, peminjaman langsung, daftar peminjaman, pengembalian, denda, data anggota, data koleksi termasuk unggah *cover*, dan *chat* mahasiswa.
+- **Pengelola:** dasbor ringkasan metrik bulan berjalan, laporan statistik bulanan, dan pengelolaan akun petugas/pengelola.
+
+Tidak ada halaman pendaftaran anggota mandiri dan tidak ada notifikasi *push*/email, sesuai batasan ruang lingkup SRS. Status reservasi dan jatuh tempo dicek melalui dasbor serta Status & Riwayat Peminjaman.
 
 ---
 
@@ -337,16 +389,30 @@ FUNCTION buatReservasi(nim, id_buku):
         RETURN ERROR "Masih terdapat denda berstatus belum_lunas."
     END IF
 
-    // 2. Cek kuota maksimal 3 eksemplar (reservasi + dipinjam)
-    jumlah_aktif ← countTransaksi(nim, status IN ["reservasi", "dipinjam"])
+    // 2. Cek kuota maksimal 3 pinjaman aktif (hanya status "dipinjam";
+    //    reservasi yang belum dikonfirmasi petugas tidak dihitung)
+    jumlah_aktif ← countTransaksi(nim, status = "dipinjam")
     IF jumlah_aktif >= 3 THEN
-        RETURN ERROR "Kuota maksimal 3 eksemplar aktif telah tercapai."
+        RETURN ERROR "Kuota maksimal 3 pinjaman aktif telah tercapai."
     END IF
 
-    // 3. Jalankan transaksi atomik agar stok tidak minus / bentrok
+    // 3. Cek batas reservasi aktif: maks. 3 per anggota, 1 per judul
+    reservasi_aktif ← countTransaksi(nim, status = "reservasi")
+    IF reservasi_aktif >= 3 THEN
+        RETURN ERROR "Batas maksimal 3 reservasi aktif telah tercapai."
+    END IF
+    IF adaTransaksi(nim, id_buku, status = "reservasi") == TRUE THEN
+        RETURN ERROR "Judul ini sudah memiliki reservasi aktif."
+    END IF
+
+    // 4. Jalankan transaksi atomik agar stok tidak minus / bentrok
     BEGIN TRANSACTION
         buku ← cariKoleksiForUpdate(id_buku)
-        IF buku IS NULL OR buku.stok <= 0 THEN
+        IF buku IS NULL OR buku.jenis_koleksi != "buku_fisik" THEN
+            ROLLBACK
+            RETURN ERROR "Koleksi referensi hanya dapat dibaca di tempat."
+        END IF
+        IF buku.stok <= 0 THEN
             ROLLBACK
             RETURN ERROR "Stok buku sedang habis."
         END IF
@@ -412,7 +478,8 @@ FUNCTION jalankanAutoExpireReservasi():
     FOR EACH trx IN daftar_hangus:
         BEGIN TRANSACTION
             UPDATE transaksi_peminjaman
-            SET status_transaksi = "dibatalkan"
+            SET status_transaksi = "kedaluwarsa",
+                tanggal_batal = NOW()
             WHERE id_transaksi = trx.id_transaksi
 
             UPDATE koleksi_buku
@@ -423,5 +490,28 @@ FUNCTION jalankanAutoExpireReservasi():
 END FUNCTION
 ```
 
----
+### D. Rekap Laporan Bulanan (`FR-11`)
+```text
+FUNCTION hitungLaporanBulanan(bulan, tahun):
+    // Setiap metrik dihitung menurut tanggal kejadiannya (FR-11)
+    peminjaman       ← COUNT transaksi WHERE MONTH(tanggal_pinjam) = bulan
+                       AND YEAR(tanggal_pinjam) = tahun
+    pengembalian     ← COUNT transaksi WHERE MONTH(tanggal_kembali) = bulan
+                       AND YEAR(tanggal_kembali) = tahun
+    reservasi_dibuat ← COUNT transaksi WHERE MONTH(tanggal_reservasi) = bulan
+                       AND YEAR(tanggal_reservasi) = tahun
+    reservasi_kedaluwarsa ← COUNT transaksi WHERE status_transaksi = "kedaluwarsa"
+                       AND MONTH(tanggal_batal) = bulan AND YEAR(tanggal_batal) = tahun
+    reservasi_dibatalkan  ← COUNT transaksi WHERE status_transaksi = "dibatalkan"
+                       AND MONTH(tanggal_batal) = bulan AND YEAR(tanggal_batal) = tahun
+    denda_terbit     ← SUM denda.nominal_denda WHERE MONTH(denda.created_at) = bulan
+                       AND YEAR(denda.created_at) = tahun
+    denda_lunas      ← SUM denda.nominal_denda WHERE MONTH(denda.tanggal_bayar) = bulan
+                       AND YEAR(denda.tanggal_bayar) = tahun
+    RETURN { peminjaman, pengembalian, reservasi_dibuat,
+             reservasi_kedaluwarsa, reservasi_dibatalkan,
+             denda_terbit, denda_lunas } // periode kosong menghasilkan nol
+END FUNCTION
+```
 
+---
